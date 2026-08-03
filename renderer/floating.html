@@ -1,0 +1,149 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body {
+  width: 100%; height: 100%;
+  background: transparent;
+  overflow: hidden;
+  -webkit-app-region: drag;
+  user-select: none;
+}
+body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  cursor: grab;
+  -webkit-app-region: no-drag;
+  box-shadow: 0 4px 16px rgba(108, 92, 231, 0.4);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  animation: breathe 2.5s ease-in-out infinite;
+}
+.icon:active { cursor: grabbing; }
+@keyframes breathe {
+  0%, 100% { box-shadow: 0 4px 16px rgba(108, 92, 231, 0.4); }
+  50% { box-shadow: 0 4px 24px rgba(108, 92, 231, 0.7); }
+}
+.context-menu {
+  display: none;
+  position: absolute;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+  z-index: 100;
+  min-width: 140px;
+  font-size: 13px;
+  font-family: -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  -webkit-app-region: no-drag;
+}
+.context-menu .item {
+  padding: 8px 14px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #333;
+  transition: background 0.15s;
+}
+.context-menu .item:first-child { border-radius: 8px 8px 0 0; }
+.context-menu .item:last-child { border-radius: 0 0 8px 8px; }
+.context-menu .item:hover { background: #f0f2f5; }
+.context-menu .sep { height: 1px; background: #e2e8f0; margin: 4px 0; }
+</style>
+</head>
+<body>
+<div class="icon" id="floatIcon" title="Note 工具 — 点击打开">📝</div>
+<div class="context-menu" id="ctxMenu">
+  <div class="item" data-action="open">📋 打开主窗口</div>
+  <div class="sep"></div>
+  <div class="item" data-action="hide">🙈 隐藏此图标</div>
+  <div class="sep"></div>
+  <div class="item" data-action="quit">🚪 退出程序</div>
+</div>
+<script>
+const icon = document.getElementById('floatIcon');
+const menu = document.getElementById('ctxMenu');
+
+let isDragging = false;
+let dragStartX = 0, dragStartY = 0;
+let hasMoved = false;
+
+// 程序化拖拽：mousedown → mousemove → mouseup
+icon.addEventListener('mousedown', (e) => {
+  if (e.button !== 0) return; // 只响应左键
+  isDragging = true;
+  hasMoved = false;
+  dragStartX = e.screenX;
+  dragStartY = e.screenY;
+  e.preventDefault();
+});
+
+document.addEventListener('mousemove', (e) => {
+  if (!isDragging) return;
+  const dx = e.screenX - dragStartX;
+  const dy = e.screenY - dragStartY;
+  if (Math.abs(dx) > 2 || Math.abs(dy) > 2) {
+    hasMoved = true;
+  }
+  if (hasMoved) {
+    dragStartX = e.screenX;
+    dragStartY = e.screenY;
+    window.nativeAPI.moveFloatingWindow(dx, dy);
+  }
+});
+
+document.addEventListener('mouseup', async (e) => {
+  if (!isDragging) return;
+  isDragging = false;
+  if (!hasMoved) {
+    // 没移动 = 点击 → 打开主窗口
+    await window.nativeAPI.showMainWindow();
+  }
+});
+
+// 右键 → 显示菜单
+icon.addEventListener('contextmenu', (e) => {
+  e.preventDefault();
+  menu.style.display = 'block';
+  menu.style.left = '4px';
+  menu.style.top = '52px';
+});
+
+// 菜单点击
+menu.addEventListener('click', async (e) => {
+  const item = e.target.closest('.item');
+  if (!item) return;
+  menu.style.display = 'none';
+  const action = item.dataset.action;
+  if (action === 'open') {
+    await window.nativeAPI.showMainWindow();
+  } else if (action === 'hide') {
+    window.close();
+  } else if (action === 'quit') {
+    await window.nativeAPI.hideMainWindow();
+    window.close();
+  }
+});
+
+// 点击其他地方关闭菜单
+document.addEventListener('click', (e) => {
+  if (!menu.contains(e.target) && e.target !== icon) {
+    menu.style.display = 'none';
+  }
+});
+</script>
+</body>
+</html>
