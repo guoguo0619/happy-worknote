@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, dialog, Tray, Menu, nativeImage } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, Tray, Menu, nativeImage, screen } = require('electron');
 const { autoUpdater } = require('electron-updater');
 const path = require('path');
 const fs = require('fs');
@@ -288,7 +288,13 @@ function createFloatingWindow() {
 
   floatingWindow.on('closed', () => {
     floatingWindow = null;
+    floatExpanded = false;
     if (tray) tray.setContextMenu(buildTrayMenu());
+  });
+
+  // 面板展开时失焦自动收起
+  floatingWindow.on('blur', () => {
+    if (floatExpanded) collapseFloatingWindow();
   });
 }
 
@@ -519,6 +525,56 @@ ipcMain.handle('window:moveFloating', (event, dx, dy) => {
   }
   return { success: true };
 });
+
+// ===== 今日任务悬浮面板 =====
+let todayTasksCache = { date: null, tasks: [], noCycle: false };
+let floatExpanded = false;
+const FLOAT_SIZE = 56;
+const PANEL_W = 320;
+const PANEL_H = 480;
+
+function expandFloatingWindow() {
+  if (!floatingWindow || floatingWindow.isDestroyed()) return;
+  const b = floatingWindow.getBounds();
+  const wa = screen.getDisplayNearestPoint({ x: b.x, y: b.y }).workArea;
+  let x = b.x, y = b.y;
+  if (x + PANEL_W > wa.x + wa.width) x = wa.x + wa.width - PANEL_W;
+  if (y + PANEL_H > wa.y + wa.height) y = wa.y + wa.height - PANEL_H;
+  if (x < wa.x) x = wa.x;
+  if (y < wa.y) y = wa.y;
+  floatExpanded = true;
+  floatingWindow.setBounds({ x, y, width: PANEL_W, height: PANEL_H });
+  floatingWindow.webContents.send('float:state', { expanded: true });
+}
+
+function collapseFloatingWindow() {
+  if (!floatingWindow || floatingWindow.isDestroyed()) return;
+  const b = floatingWindow.getBounds();
+  floatExpanded = false;
+  floatingWindow.setBounds({ x: b.x, y: b.y, width: FLOAT_SIZE, height: FLOAT_SIZE });
+  floatingWindow.webContents.send('float:state', { expanded: false });
+  saveFloatingPosition();
+}
+
+// 主窗口渲染进程推送今日任务（数据变化的唯一源头）
+ipcMain.on('today:push', (event, data) => {
+  todayTasksCache = data;
+  if (floatingWindow && !floatingWindow.isDestroyed()) {
+    floatingWindow.webContents.send('today:update', todayTasksCache);
+  }
+});
+
+ipcMain.handle('today:get', () => todayTasksCache);
+
+// 悬浮面板的操作转发给主窗口渲染进程执行
+ipcMain.on('today:mutate', (event, mutation) => {
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    mainWindow.webContents.send('today:mutate', mutation);
+  }
+});
+
+ipcMain.handle('float:expand', () => { expandFloatingWindow(); return { success: true }; });
+ipcMain.handle('float:collapse', () => { collapseFloatingWindow(); return { success: true }; });
 
 // 备份相关
 ipcMain.handle('backup:setDataFile', (event, filePath) => {

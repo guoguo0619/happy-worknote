@@ -1805,6 +1805,36 @@ function updateStatsBar() {
     <div class="stat-pill">😤 挨骂: <strong>${mTotal}</strong></div>
     <div class="stat-pill">⚠️ 事故: <strong>${iTotal}</strong> (未解决: ${iUnresolved})</div>
     <div class="stat-pill">📝 随手记: <strong>${nTotal}</strong></div>`;
+  pushTodayTasks();
+}
+
+// ===== 悬浮窗今日任务同步（本进程是数据唯一源头，悬浮窗通过主进程中转读写） =====
+function pushTodayTasks() {
+  if (!window.nativeAPI || !window.nativeAPI.pushTodayTasks) return;
+  const cycle = getActiveCycle();
+  const today = getToday();
+  if (!cycle) { window.nativeAPI.pushTodayTasks({ date: today, tasks: [], noCycle: true }); return; }
+  const tasks = (cycle.tasks || []).filter(t => t.targetDate === today)
+    .map(t => ({ id: t.id, title: t.title, progress: t.progress, priority: t.priority, isUnexpected: !!t.isUnexpected }));
+  window.nativeAPI.pushTodayTasks({ date: today, tasks, noCycle: false, cycleName: cycle.name });
+}
+
+if (window.nativeAPI && window.nativeAPI.onTodayMutate) {
+  window.nativeAPI.onTodayMutate((m) => {
+    const cycle = getActiveCycle(); if (!cycle) return;
+    const cycles = loadCycles(); const c = cycles.find(x => x.id === cycle.id); if (!c) return;
+    if (m.op === 'toggle') {
+      const t = (c.tasks || []).find(t => t.id === m.id); if (!t) return;
+      t.progress = t.progress >= 100 ? 0 : 100;
+    } else if (m.op === 'add' && m.title) {
+      if (!c.tasks) c.tasks = [];
+      c.tasks.push({ id: uuid(), title: m.title, description: '', targetDate: getToday(), priority: 'medium', progress: 0, isUnexpected: false });
+    } else if (m.op === 'del') {
+      c.tasks = (c.tasks || []).filter(t => t.id !== m.id);
+    } else { return; }
+    saveCycles(cycles);
+    renderTab(); updateStatsBar();
+  });
 }
 
 // ===== Init =====

@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -8,34 +8,134 @@ html, body {
   width: 100%; height: 100%;
   background: transparent;
   overflow: hidden;
-  -webkit-app-region: drag;
   user-select: none;
+  font-family: -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
 }
-body {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
+body { display: flex; align-items: center; justify-content: center; }
+
+/* ===== 收起态：兔子图标 ===== */
 .icon {
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #6c5ce7, #a29bfe);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 24px;
+  width: 48px; height: 48px;
+  display: flex; align-items: center; justify-content: center;
   cursor: grab;
   -webkit-app-region: no-drag;
-  box-shadow: 0 4px 16px rgba(108, 92, 231, 0.4);
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
   animation: breathe 2.5s ease-in-out infinite;
 }
+.icon img { width: 48px; height: 48px; pointer-events: none; }
 .icon:active { cursor: grabbing; }
 @keyframes breathe {
-  0%, 100% { box-shadow: 0 4px 16px rgba(108, 92, 231, 0.4); }
-  50% { box-shadow: 0 4px 24px rgba(108, 92, 231, 0.7); }
+  0%, 100% { filter: drop-shadow(0 3px 6px rgba(0,0,0,0.25)); transform: scale(1); }
+  50% { filter: drop-shadow(0 5px 12px rgba(108,92,231,0.45)); transform: scale(1.04); }
 }
+
+/* ===== 展开态：今日计划面板 ===== */
+.panel {
+  display: none;
+  width: 100%; height: 100%;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.22);
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid #e2e8f0;
+}
+body.expanded .panel { display: flex; }
+body.expanded .icon { display: none; }
+
+.p-header {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 12px;
+  background: linear-gradient(135deg, #6c5ce7, #8e7cf3);
+  color: #fff;
+  -webkit-app-region: drag;
+  flex-shrink: 0;
+}
+.p-header img { width: 24px; height: 24px; }
+.p-header .p-title { font-size: 14px; font-weight: 600; }
+.p-header .p-date { font-size: 11px; opacity: 0.85; }
+.p-header .p-close {
+  margin-left: auto;
+  width: 24px; height: 24px;
+  border: none; border-radius: 6px;
+  background: rgba(255,255,255,0.2); color: #fff;
+  font-size: 14px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  -webkit-app-region: no-drag;
+}
+.p-header .p-close:hover { background: rgba(255,255,255,0.35); }
+
+.p-progress {
+  padding: 8px 12px 4px;
+  font-size: 11px; color: #888;
+  flex-shrink: 0;
+}
+.p-progress .bar { height: 4px; background: #eee; border-radius: 2px; margin-top: 4px; overflow: hidden; }
+.p-progress .bar > div { height: 100%; background: #6c5ce7; border-radius: 2px; transition: width 0.3s; }
+
+.p-list {
+  flex: 1; overflow-y: auto;
+  padding: 6px 10px;
+  display: flex; flex-direction: column; gap: 4px;
+}
+.p-list::-webkit-scrollbar { width: 5px; }
+.p-list::-webkit-scrollbar-thumb { background: #ddd; border-radius: 3px; }
+
+.task {
+  display: flex; align-items: center; gap: 8px;
+  padding: 7px 8px;
+  border-radius: 8px;
+  background: #f7f8fa;
+  border-left: 3px solid #6c5ce7;
+  font-size: 13px;
+}
+.task.p-high { border-left-color: #e74c3c; }
+.task.p-medium { border-left-color: #f39c12; }
+.task.p-low { border-left-color: #3498db; }
+.task.unexpected { background: #fff8f0; }
+.task .check {
+  width: 20px; height: 20px; flex-shrink: 0;
+  border: 2px solid #ccc; border-radius: 50%;
+  background: #fff; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; color: transparent;
+  transition: all 0.15s;
+}
+.task .check:hover { border-color: #27ae60; color: #27ae60; }
+.task.done .check { background: #27ae60; border-color: #27ae60; color: #fff; }
+.task .t-title { flex: 1; word-break: break-all; line-height: 1.35; color: #333; }
+.task.done .t-title { text-decoration: line-through; color: #aaa; }
+.task .t-del {
+  width: 20px; height: 20px; flex-shrink: 0;
+  border: none; border-radius: 4px;
+  background: transparent; color: #ccc;
+  font-size: 12px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+.task .t-del:hover { background: #fee; color: #e74c3c; }
+
+.p-empty { text-align: center; color: #aaa; font-size: 12px; padding: 28px 10px; line-height: 1.8; }
+
+.p-footer {
+  display: flex; gap: 6px;
+  padding: 10px; border-top: 1px solid #eee;
+  flex-shrink: 0;
+}
+.p-footer input {
+  flex: 1; height: 30px;
+  border: 1px solid #ddd; border-radius: 15px;
+  padding: 0 12px; font-size: 13px; outline: none;
+}
+.p-footer input:focus { border-color: #6c5ce7; }
+.p-footer button {
+  width: 30px; height: 30px;
+  border: none; border-radius: 50%;
+  background: #6c5ce7; color: #fff;
+  font-size: 16px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+.p-footer button:hover { background: #5a4bd1; }
+
+/* ===== 右键菜单 ===== */
 .context-menu {
   display: none;
   position: absolute;
@@ -46,15 +146,11 @@ body {
   z-index: 100;
   min-width: 140px;
   font-size: 13px;
-  font-family: -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
-  -webkit-app-region: no-drag;
 }
 .context-menu .item {
   padding: 8px 14px;
   cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 8px;
+  display: flex; align-items: center; gap: 8px;
   color: #333;
   transition: background 0.15s;
 }
@@ -65,7 +161,25 @@ body {
 </style>
 </head>
 <body>
-<div class="icon" id="floatIcon" title="Note 工具 — 点击打开">📝</div>
+<div class="icon" id="floatIcon" title="Note 工具 — 点击展开今日计划"><img src="../assets/icon.png" alt=""></div>
+
+<div class="panel" id="panelView">
+  <div class="p-header">
+    <img src="../assets/icon.png" alt="">
+    <div>
+      <div class="p-title">今日工作计划</div>
+      <div class="p-date" id="pDate"></div>
+    </div>
+    <button class="p-close" id="btnCollapse" title="收起">✕</button>
+  </div>
+  <div class="p-progress" id="pProgress"></div>
+  <div class="p-list" id="pList"></div>
+  <div class="p-footer">
+    <input type="text" id="pInput" placeholder="添加今日任务，回车确认" maxlength="100">
+    <button id="btnAdd" title="添加">＋</button>
+  </div>
+</div>
+
 <div class="context-menu" id="ctxMenu">
   <div class="item" data-action="open">📋 打开主窗口</div>
   <div class="sep"></div>
@@ -73,17 +187,28 @@ body {
   <div class="sep"></div>
   <div class="item" data-action="quit">🚪 退出程序</div>
 </div>
+
 <script>
 const icon = document.getElementById('floatIcon');
 const menu = document.getElementById('ctxMenu');
+const pList = document.getElementById('pList');
+const pDate = document.getElementById('pDate');
+const pProgress = document.getElementById('pProgress');
+const pInput = document.getElementById('pInput');
 
 let isDragging = false;
 let dragStartX = 0, dragStartY = 0;
 let hasMoved = false;
 
-// 程序化拖拽：mousedown → mousemove → mouseup
+function esc(s) {
+  const d = document.createElement('div');
+  d.textContent = s == null ? '' : String(s);
+  return d.innerHTML;
+}
+
+// ===== 兔子图标：拖拽 / 点击展开 =====
 icon.addEventListener('mousedown', (e) => {
-  if (e.button !== 0) return; // 只响应左键
+  if (e.button !== 0) return;
   isDragging = true;
   hasMoved = false;
   dragStartX = e.screenX;
@@ -95,9 +220,7 @@ document.addEventListener('mousemove', (e) => {
   if (!isDragging) return;
   const dx = e.screenX - dragStartX;
   const dy = e.screenY - dragStartY;
-  if (Math.abs(dx) > 2 || Math.abs(dy) > 2) {
-    hasMoved = true;
-  }
+  if (Math.abs(dx) > 2 || Math.abs(dy) > 2) hasMoved = true;
   if (hasMoved) {
     dragStartX = e.screenX;
     dragStartY = e.screenY;
@@ -108,13 +231,80 @@ document.addEventListener('mousemove', (e) => {
 document.addEventListener('mouseup', async (e) => {
   if (!isDragging) return;
   isDragging = false;
-  if (!hasMoved) {
-    // 没移动 = 点击 → 打开主窗口
-    await window.nativeAPI.showMainWindow();
+  if (!hasMoved && e.button === 0) {
+    await window.nativeAPI.expandFloating();
   }
 });
 
-// 右键 → 显示菜单
+// ===== 面板：收起 =====
+document.getElementById('btnCollapse').addEventListener('click', () => {
+  window.nativeAPI.collapseFloating();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && document.body.classList.contains('expanded')) {
+    window.nativeAPI.collapseFloating();
+  }
+});
+
+// 主进程通知展开/收起状态
+window.nativeAPI.onFloatState(async (s) => {
+  document.body.classList.toggle('expanded', !!s.expanded);
+  if (s.expanded) {
+    const data = await window.nativeAPI.getTodayTasks();
+    renderTasks(data);
+    setTimeout(() => pInput.focus(), 80);
+  }
+});
+
+// ===== 任务列表渲染 =====
+function renderTasks(data) {
+  if (!data) return;
+  pDate.textContent = (data.date || '') + (data.cycleName ? ' · ' + data.cycleName : '');
+  if (data.noCycle) {
+    pProgress.innerHTML = '';
+    pList.innerHTML = '<div class="p-empty">还没有周期计划<br>请先在主窗口创建周期计划</div>';
+    return;
+  }
+  const tasks = data.tasks || [];
+  const done = tasks.filter(t => t.progress >= 100).length;
+  const rate = tasks.length ? Math.round(done / tasks.length * 100) : 0;
+  pProgress.innerHTML = tasks.length
+    ? `完成 ${done}/${tasks.length} · ${rate}%<div class="bar"><div style="width:${rate}%"></div></div>`
+    : '';
+  if (!tasks.length) {
+    pList.innerHTML = '<div class="p-empty">今日暂无任务<br>在下方输入添加，或去周期看板安排</div>';
+    return;
+  }
+  pList.innerHTML = tasks.map(t => `
+    <div class="task p-${esc(t.priority || 'medium')} ${t.progress >= 100 ? 'done' : ''} ${t.isUnexpected ? 'unexpected' : ''}" data-id="${esc(t.id)}">
+      <div class="check" data-op="toggle" title="${t.progress >= 100 ? '标记未完成' : '标记完成'}">✓</div>
+      <div class="t-title">${esc(t.title)}${t.isUnexpected ? ' <span style="font-size:10px;color:#f39c12">[预期外]</span>' : ''}</div>
+      <button class="t-del" data-op="del" title="删除">✕</button>
+    </div>
+  `).join('');
+}
+
+window.nativeAPI.onTodayUpdate(renderTasks);
+
+// 勾选 / 删除（事件委托）
+pList.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-op]');
+  if (!el) return;
+  const id = el.closest('.task').dataset.id;
+  window.nativeAPI.mutateTodayTask({ op: el.dataset.op, id });
+});
+
+// 添加
+function addTask() {
+  const title = pInput.value.trim();
+  if (!title) return;
+  window.nativeAPI.mutateTodayTask({ op: 'add', title });
+  pInput.value = '';
+}
+document.getElementById('btnAdd').addEventListener('click', addTask);
+pInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') addTask(); });
+
+// ===== 右键菜单 =====
 icon.addEventListener('contextmenu', (e) => {
   e.preventDefault();
   menu.style.display = 'block';
@@ -122,7 +312,6 @@ icon.addEventListener('contextmenu', (e) => {
   menu.style.top = '52px';
 });
 
-// 菜单点击
 menu.addEventListener('click', async (e) => {
   const item = e.target.closest('.item');
   if (!item) return;
@@ -137,7 +326,6 @@ menu.addEventListener('click', async (e) => {
   }
 });
 
-// 点击其他地方关闭菜单
 document.addEventListener('click', (e) => {
   if (!menu.contains(e.target) && e.target !== icon) {
     menu.style.display = 'none';

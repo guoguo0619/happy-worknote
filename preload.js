@@ -24,6 +24,16 @@ contextBridge.exposeInMainWorld('nativeAPI', {
   getBackupList: () => ipcRenderer.invoke('backup:getList'),
   restoreBackup: (backupPath) => ipcRenderer.invoke('backup:restore', backupPath),
 
+  // 今日任务悬浮面板
+  getTodayTasks: () => ipcRenderer.invoke('today:get'),
+  mutateTodayTask: (m) => ipcRenderer.send('today:mutate', m),
+  pushTodayTasks: (data) => ipcRenderer.send('today:push', data),
+  onTodayUpdate: (callback) => ipcRenderer.on('today:update', (event, data) => callback(data)),
+  onTodayMutate: (callback) => ipcRenderer.on('today:mutate', (event, m) => callback(m)),
+  expandFloating: () => ipcRenderer.invoke('float:expand'),
+  collapseFloating: () => ipcRenderer.invoke('float:collapse'),
+  onFloatState: (callback) => ipcRenderer.on('float:state', (event, s) => callback(s)),
+
   // 监听来自主进程的调用
   onShowMain: (callback) => ipcRenderer.on('show-main', callback),
   onMenuOpenFile: (callback) => ipcRenderer.on('menu:openFile', (event, filePath) => callback(filePath)),
