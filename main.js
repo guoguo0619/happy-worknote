@@ -563,6 +563,22 @@ ipcMain.on('float:pin', (event, pinned) => {
   floatPinned = !!pinned;
 });
 
+// 悬浮图标右键：原生菜单（不受 56px 窗口尺寸限制）
+ipcMain.on('float:contextmenu', () => {
+  if (!floatingWindow || floatingWindow.isDestroyed()) return;
+  const menu = Menu.buildFromTemplate([
+    { label: '📋 打开主窗口', click: () => showMainWindow() },
+    { label: '🙈 隐藏此图标', click: () => {
+        if (floatingWindow) { floatingWindow.close(); floatingWindow = null; }
+        if (tray) tray.setContextMenu(buildTrayMenu());
+      }
+    },
+    { type: 'separator' },
+    { label: '🚪 退出程序', click: () => quitApp() }
+  ]);
+  menu.popup({ window: floatingWindow });
+});
+
 // 主窗口渲染进程推送今日任务（数据变化的唯一源头）
 ipcMain.on('today:push', (event, data) => {
   todayTasksCache = data;

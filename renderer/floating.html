@@ -226,29 +226,6 @@ body.pinned .panel { box-shadow: 0 4px 20px rgba(0,0,0,0.14); }
 }
 .p-footer button:hover { background: var(--primary-light); }
 
-/* ===== 右键菜单 ===== */
-.context-menu {
-  display: none;
-  position: absolute;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  box-shadow: 0 4px 16px rgba(0,0,0,0.15);
-  z-index: 100;
-  min-width: 140px;
-  font-size: 13px;
-}
-.context-menu .item {
-  padding: 8px 14px;
-  cursor: pointer;
-  display: flex; align-items: center; gap: 8px;
-  color: var(--text);
-  transition: background 0.15s;
-}
-.context-menu .item:first-child { border-radius: var(--radius-sm) var(--radius-sm) 0 0; }
-.context-menu .item:last-child { border-radius: 0 0 var(--radius-sm) var(--radius-sm); }
-.context-menu .item:hover { background: var(--hover); }
-.context-menu .sep { height: 1px; background: var(--border); margin: 4px 0; }
 </style>
 </head>
 <body>
@@ -273,17 +250,9 @@ body.pinned .panel { box-shadow: 0 4px 20px rgba(0,0,0,0.14); }
   </div>
 </div>
 
-<div class="context-menu" id="ctxMenu">
-  <div class="item" data-action="open">📋 打开主窗口</div>
-  <div class="sep"></div>
-  <div class="item" data-action="hide">🙈 隐藏此图标</div>
-  <div class="sep"></div>
-  <div class="item" data-action="quit">🚪 退出程序</div>
-</div>
 
 <script>
 const icon = document.getElementById('floatIcon');
-const menu = document.getElementById('ctxMenu');
 const pList = document.getElementById('pList');
 const pDate = document.getElementById('pDate');
 const pProgress = document.getElementById('pProgress');
@@ -450,32 +419,10 @@ function addTask() {
 document.getElementById('btnAdd').addEventListener('click', addTask);
 pInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') addTask(); });
 
-// ===== 右键菜单 =====
+// ===== 右键：原生上下文菜单（不受小窗口尺寸限制） =====
 icon.addEventListener('contextmenu', (e) => {
   e.preventDefault();
-  menu.style.display = 'block';
-  menu.style.left = '4px';
-  menu.style.top = '52px';
-});
-
-menu.addEventListener('click', async (e) => {
-  const item = e.target.closest('.item');
-  if (!item) return;
-  menu.style.display = 'none';
-  const action = item.dataset.action;
-  if (action === 'open') {
-    await window.nativeAPI.showMainWindow();
-  } else if (action === 'hide') {
-    window.close();
-  } else if (action === 'quit') {
-    await window.nativeAPI.quitApp();
-  }
-});
-
-document.addEventListener('click', (e) => {
-  if (!menu.contains(e.target) && e.target !== icon) {
-    menu.style.display = 'none';
-  }
+  window.nativeAPI.popupFloatMenu();
 });
 </script>
 </body>
