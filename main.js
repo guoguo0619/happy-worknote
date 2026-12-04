@@ -85,7 +85,7 @@ function createAppMenu() {
           }
         }},
         { type: 'separator' },
-        { label: '退出', accelerator: 'CmdOrCtrl+Q', click: () => { isQuitting = true; app.quit(); } }
+        { label: '退出', accelerator: 'CmdOrCtrl+Q', click: () => quitApp() }
       ]
     },
     {
@@ -228,8 +228,12 @@ function startBackupTimer() {
   backupTimer = setInterval(performBackup, BACKUP_INTERVAL);
 }
 
-// ===== 托盘图标（程序化生成） =====
+// ===== 托盘图标（优先使用 assets/icon.png，失败时回退到程序化生成） =====
 function createTrayIconImage() {
+  try {
+    const img = nativeImage.createFromPath(path.join(__dirname, 'assets', 'icon.png'));
+    if (!img.isEmpty()) return img.resize({ width: 16, height: 16 });
+  } catch (e) {}
   const size = 16;
   const buf = Buffer.alloc(size * size * 4);
   const cx = 7.5, cy = 7.5, r = 6.5;
@@ -315,14 +319,7 @@ function createMainWindow() {
     if (!isQuitting) {
       event.preventDefault();
       mainWindow.hide();
-      // 保存悬浮图标位置
-      if (floatingWindow) {
-        const bounds = floatingWindow.getBounds();
-        const config = loadConfig();
-        config.floatX = bounds.x;
-        config.floatY = bounds.y;
-        saveConfig(config);
-      }
+      saveFloatingPosition();
     }
   });
 
@@ -341,7 +338,7 @@ function createTray() {
     { label: '🙈 隐藏主窗口', click: () => { if (mainWindow) mainWindow.hide(); } },
     { type: 'separator' },
     {
-      label: '📌 显示悬浮图标', type: 'checkbox', checked: true, click: (mi) => {
+      label: '📌 显示悬浮图标', type: 'checkbox', checked: false, click: (mi) => {
         if (mi.checked) {
           if (!floatingWindow) createFloatingWindow();
         } else {
@@ -350,7 +347,7 @@ function createTray() {
       }
     },
     { type: 'separator' },
-    { label: '🚪 退出程序', click: () => { isQuitting = true; app.quit(); } }
+    { label: '🚪 退出程序', click: () => quitApp() }
   ]);
 
   tray.setContextMenu(contextMenu);
@@ -367,11 +364,35 @@ function showMainWindow() {
   mainWindow.focus();
 }
 
+function saveFloatingPosition() {
+  if (floatingWindow && !floatingWindow.isDestroyed()) {
+    const bounds = floatingWindow.getBounds();
+    const config = loadConfig();
+    config.floatX = bounds.x;
+    config.floatY = bounds.y;
+    saveConfig(config);
+  }
+}
+
+function quitApp() {
+  isQuitting = true;
+  try {
+    if (backupTimer) { clearInterval(backupTimer); backupTimer = null; }
+    saveFloatingPosition();
+    if (currentDataFile && fs.existsSync(currentDataFile)) performBackup();
+    if (tray) { tray.destroy(); tray = null; }
+    BrowserWindow.getAllWindows().forEach(win => { if (!win.isDestroyed()) win.destroy(); });
+  } catch (e) {
+    console.error('退出清理失败:', e);
+  }
+  // 同步强制结束主进程，确保托盘/主窗/悬浮窗不残留（不要用 setTimeout + app.exit，可能执行不到）
+  process.exit(0);
+}
+
 // ===== 应用生命周期 =====
 app.whenReady().then(() => {
   createAppMenu();
   createMainWindow();
-  createFloatingWindow();
   createTray();
   startBackupTimer();
 
@@ -382,6 +403,7 @@ app.whenReady().then(() => {
 });
 
 app.on('window-all-closed', () => {
+  if (isQuitting) app.exit(0);
   // 不退出，因为有托盘
 });
 
@@ -396,6 +418,10 @@ app.on('before-quit', () => {
   if (currentDataFile && fs.existsSync(currentDataFile)) {
     performBackup();
   }
+});
+
+app.on('second-instance', () => {
+  showMainWindow();
 });
 
 // ===== IPC 处理 =====
@@ -474,6 +500,11 @@ ipcMain.handle('window:showMain', () => {
 
 ipcMain.handle('window:hideMain', () => {
   if (mainWindow) mainWindow.hide();
+  return { success: true };
+});
+
+ipcMain.handle('window:quit', () => {
+  quitApp();
   return { success: true };
 });
 

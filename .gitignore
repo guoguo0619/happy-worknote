@@ -3,3 +3,4 @@ dist/
 *.exe
 *.blockmap
 builder-effective-config.yaml
+resources/

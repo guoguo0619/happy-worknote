@@ -16,6 +16,7 @@ contextBridge.exposeInMainWorld('nativeAPI', {
   // 窗口控制
   showMainWindow: () => ipcRenderer.invoke('window:showMain'),
   hideMainWindow: () => ipcRenderer.invoke('window:hideMain'),
+  quitApp: () => ipcRenderer.invoke('window:quit'),
   moveFloatingWindow: (dx, dy) => ipcRenderer.invoke('window:moveFloating', dx, dy),
 
   // 备份

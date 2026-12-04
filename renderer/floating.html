@@ -133,8 +133,7 @@ menu.addEventListener('click', async (e) => {
   } else if (action === 'hide') {
     window.close();
   } else if (action === 'quit') {
-    await window.nativeAPI.hideMainWindow();
-    window.close();
+    await window.nativeAPI.quitApp();
   }
 });
 
