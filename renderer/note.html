@@ -756,11 +756,12 @@ async function connectToFile(filePath) {
     if (result.success && result.data.trim()) {
       const parsed = JSON.parse(result.data);
       if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        // 防御性归一化：历史异常形态（如 cycle_plans 被写成单个对象）自动包装为数组
         memoryData = {
-          cycle_plans: parsed.cycle_plans || [],
-          mistake_logs: parsed.mistake_logs || [],
-          incident_logs: parsed.incident_logs || [],
-          quick_notes: parsed.quick_notes || []
+          cycle_plans: Array.isArray(parsed.cycle_plans) ? parsed.cycle_plans : (parsed.cycle_plans ? [parsed.cycle_plans] : []),
+          mistake_logs: Array.isArray(parsed.mistake_logs) ? parsed.mistake_logs : [],
+          incident_logs: Array.isArray(parsed.incident_logs) ? parsed.incident_logs : [],
+          quick_notes: Array.isArray(parsed.quick_notes) ? parsed.quick_notes : []
         };
         loaded = true;
       }
@@ -1837,6 +1838,139 @@ if (window.nativeAPI && window.nativeAPI.onTodayMutate) {
     saveCycles(cycles);
     renderTab(); updateStatsBar();
   });
+}
+
+// ===== MCP 工具执行（AI 操作入口：数据仍走本进程内存层，与手动操作同一条路径） =====
+if (window.nativeAPI && window.nativeAPI.onMcpCall) {
+  window.nativeAPI.onMcpCall(({ reqId, tool, args }) => {
+    let ok = true, data = null, error = null;
+    try { data = mcpExecute(tool, args || {}); }
+    catch (e) { ok = false; error = String(e && e.message || e); }
+    window.nativeAPI.sendMcpResult({ reqId, ok, data, error });
+  });
+}
+
+function mcpExecute(tool, a) {
+  const cycles = loadCycles();
+  const active = getActiveCycle();
+  const findCycle = (id) => {
+    const c = id ? cycles.find(x => x.id === id) : active;
+    if (!c) throw new Error(id ? '周期不存在: ' + id : '还没有任何周期计划，请先在应用中创建');
+    return c;
+  };
+  const findTask = (taskId) => {
+    for (const c of cycles) {
+      const t = (c.tasks || []).find(t => t.id === taskId);
+      if (t) return { c, t };
+    }
+    throw new Error('任务不存在: ' + taskId);
+  };
+  const taskView = (t) => ({ id: t.id, title: t.title, description: t.description || '', targetDate: t.targetDate, priority: t.priority, progress: t.progress, isUnexpected: !!t.isUnexpected });
+  // 注意：saveCycles 接收的是整个周期数组，不是单个周期
+  const persist = () => { saveCycles(cycles); renderTab(); updateStatsBar(); };
+
+  switch (tool) {
+    case 'list_cycles':
+      return {
+        activeCycleId: active ? active.id : null,
+        cycles: cycles.map(c => ({ id: c.id, name: c.name, startDate: c.startDate, endDate: c.endDate, taskCount: (c.tasks || []).length, doneCount: (c.tasks || []).filter(t => t.progress >= 100).length }))
+      };
+    case 'get_cycle_summary': {
+      const c = findCycle(a.cycleId);
+      const ts = c.tasks || [];
+      const dn = ts.filter(t => t.progress >= 100).length;
+      return { id: c.id, name: c.name, startDate: c.startDate, endDate: c.endDate, plan: c.plan || '', taskCount: ts.length, doneCount: dn, completionRate: ts.length ? Math.round(dn / ts.length * 100) : 0 };
+    }
+    case 'list_tasks': {
+      const c = findCycle(a.cycleId);
+      let ts = (c.tasks || []);
+      if (a.date) ts = ts.filter(t => t.targetDate === a.date);
+      if (!a.includeUnexpected) ts = ts.filter(t => !t.isUnexpected);
+      return { cycleId: c.id, date: a.date || null, count: ts.length, tasks: ts.map(taskView) };
+    }
+    case 'add_task':
+    case 'add_unexpected_task': {
+      if (!a.title || !String(a.title).trim()) throw new Error('title 必填');
+      const c = findCycle(a.cycleId);
+      const t = {
+        id: uuid(), title: String(a.title).trim(), description: a.description || '',
+        targetDate: a.date || getToday(),
+        priority: ['high', 'medium', 'low'].includes(a.priority) ? a.priority : 'medium',
+        progress: 0, isUnexpected: tool === 'add_unexpected_task'
+      };
+      if (!c.tasks) c.tasks = [];
+      c.tasks.push(t); persist();
+      return { added: taskView(t) };
+    }
+    case 'complete_task':
+    case 'set_task_progress': {
+      const { c, t } = findTask(a.taskId);
+      const p = tool === 'complete_task' ? 100 : parseInt(a.progress);
+      if (isNaN(p) || p < 0 || p > 100) throw new Error('progress 必须是 0-100 的数字');
+      t.progress = p; persist();
+      return { updated: taskView(t) };
+    }
+    case 'delete_task': {
+      const { c, t } = findTask(a.taskId);
+      c.tasks = c.tasks.filter(x => x.id !== t.id); persist();
+      return { deleted: taskView(t) };
+    }
+    case 'add_mistake': {
+      if (!a.description || !String(a.description).trim()) throw new Error('description 必填');
+      const logs = loadMistakes();
+      const m = {
+        id: uuid(), date: a.date || getToday(), mood: a.mood || '😤',
+        description: String(a.description).trim(),
+        category: MISTAKE_CATEGORIES.includes(a.category) ? a.category : '其他',
+        severity: MISTAKE_SEVERITIES.includes(a.severity) ? a.severity : '一般',
+        lesson: a.lesson || '', improvement: a.improvement || ''
+      };
+      logs.push(m); saveMistakes(logs); renderTab(); updateStatsBar();
+      return { added: m };
+    }
+    case 'list_mistakes': {
+      let logs = loadMistakes();
+      if (a.dateFrom) logs = logs.filter(l => l.date >= a.dateFrom);
+      if (a.dateTo) logs = logs.filter(l => l.date <= a.dateTo);
+      if (a.category) logs = logs.filter(l => l.category === a.category);
+      return { count: logs.length, mistakes: logs };
+    }
+    case 'add_accident': {
+      const logs = loadIncidents();
+      const l = {
+        id: uuid(), date: a.date || getToday(),
+        type: INCIDENT_TYPES.includes(a.type) ? a.type : '其他',
+        level: INCIDENT_LEVELS.includes(a.level) ? a.level : 'B',
+        cause: a.cause || '', summary: a.summary || '', followUp: a.followUp || '',
+        resolved: !!a.resolved
+      };
+      logs.push(l); saveIncidents(logs); renderTab(); updateStatsBar();
+      return { added: l };
+    }
+    case 'add_note': {
+      if (!a.content || !String(a.content).trim()) throw new Error('content 必填');
+      const notes = loadNotes();
+      const n = { id: uuid(), date: getToday(), content: String(a.content).trim(), resolved: false, createdAt: new Date().toISOString() };
+      notes.push(n); saveNotes(notes); renderTab(); updateStatsBar();
+      return { added: n };
+    }
+    case 'get_stats': {
+      const today = getToday();
+      const ts = active ? (active.tasks || []) : [];
+      const dayTasks = ts.filter(t => t.targetDate === today);
+      const incidents = loadIncidents();
+      return {
+        today,
+        cycle: active ? { id: active.id, name: active.name, startDate: active.startDate, endDate: active.endDate, taskCount: ts.length, doneCount: ts.filter(t => t.progress >= 100).length } : null,
+        todayTasks: { total: dayTasks.length, done: dayTasks.filter(t => t.progress >= 100).length },
+        mistakes: loadMistakes().length,
+        incidents: { total: incidents.length, unresolved: incidents.filter(l => !l.resolved).length },
+        notes: loadNotes().length
+      };
+    }
+    default:
+      throw new Error('未知工具: ' + tool);
+  }
 }
 
 // ===== Init =====

@@ -1,5 +1,7 @@
 const { app, BrowserWindow, ipcMain, dialog, Tray, Menu, nativeImage, screen } = require('electron');
 const { autoUpdater } = require('electron-updater');
+const { randomUUID } = require('crypto');
+const { startMcpServer } = require('./mcp-server');
 const path = require('path');
 const fs = require('fs');
 
@@ -390,6 +392,7 @@ function quitApp() {
     if (backupTimer) { clearInterval(backupTimer); backupTimer = null; }
     saveFloatingPosition();
     if (currentDataFile && fs.existsSync(currentDataFile)) performBackup();
+    if (mcpHandle) { mcpHandle.close(); mcpHandle = null; }
     if (tray) { tray.destroy(); tray = null; }
     BrowserWindow.getAllWindows().forEach(win => { if (!win.isDestroyed()) win.destroy(); });
   } catch (e) {
@@ -405,6 +408,11 @@ app.whenReady().then(() => {
   createMainWindow();
   createTray();
   startBackupTimer();
+
+  // MCP 服务（AI 操作接口）
+  startMcpServer({ callRenderer: mcpCallRenderer })
+    .then(h => { mcpHandle = h; })
+    .catch(e => console.error('MCP 服务启动失败:', e));
 
   // 启动 5 秒后自动检查更新（避免影响启动速度）
   setTimeout(() => {
@@ -423,6 +431,7 @@ app.on('activate', () => {
 
 app.on('before-quit', () => {
   isQuitting = true;
+  if (mcpHandle) { mcpHandle.close(); mcpHandle = null; }
   if (backupTimer) clearInterval(backupTimer);
   // 退出前保存一次备份
   if (currentDataFile && fs.existsSync(currentDataFile)) {
@@ -598,6 +607,33 @@ ipcMain.on('today:mutate', (event, mutation) => {
 
 ipcMain.handle('float:expand', () => { expandFloatingWindow(); return { success: true }; });
 ipcMain.handle('float:collapse', () => { collapseFloatingWindow(); return { success: true }; });
+
+// ===== MCP 服务：工具调用桥（HTTP → 渲染进程执行 → 回传） =====
+let mcpHandle = null;
+const pendingMcpCalls = new Map();
+
+function mcpCallRenderer(tool, args) {
+  return new Promise((resolve, reject) => {
+    if (!mainWindow || mainWindow.isDestroyed()) {
+      return reject(new Error('主窗口不可用（应用可能正在退出）'));
+    }
+    const reqId = randomUUID();
+    const timer = setTimeout(() => {
+      pendingMcpCalls.delete(reqId);
+      reject(new Error('渲染进程响应超时'));
+    }, 10000);
+    pendingMcpCalls.set(reqId, { resolve, reject, timer });
+    mainWindow.webContents.send('mcp:call', { reqId, tool, args });
+  });
+}
+
+ipcMain.on('mcp:result', (event, { reqId, ok, data, error }) => {
+  const p = pendingMcpCalls.get(reqId);
+  if (!p) return;
+  clearTimeout(p.timer);
+  pendingMcpCalls.delete(reqId);
+  if (ok) p.resolve(data); else p.reject(new Error(error || '未知错误'));
+});
 
 // 备份相关
 ipcMain.handle('backup:setDataFile', (event, filePath) => {

@@ -36,6 +36,10 @@ contextBridge.exposeInMainWorld('nativeAPI', {
   popupFloatMenu: () => ipcRenderer.send('float:contextmenu'),
   onFloatState: (callback) => ipcRenderer.on('float:state', (event, s) => callback(s)),
 
+  // MCP 工具调用桥（主进程 → 渲染进程执行 → 回传结果）
+  onMcpCall: (callback) => ipcRenderer.on('mcp:call', (event, payload) => callback(payload)),
+  sendMcpResult: (res) => ipcRenderer.send('mcp:result', res),
+
   // 监听来自主进程的调用
   onShowMain: (callback) => ipcRenderer.on('show-main', callback),
   onMenuOpenFile: (callback) => ipcRenderer.on('menu:openFile', (event, filePath) => callback(filePath)),

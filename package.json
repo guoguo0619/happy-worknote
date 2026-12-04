@@ -32,6 +32,7 @@
     "files": [
       "main.js",
       "preload.js",
+      "mcp-server.js",
       "renderer/**/*",
       "assets/icon.png"
     ]
@@ -44,6 +45,7 @@
     "electron-builder": "^26.15.3"
   },
   "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "electron-updater": "^6.8.9"
   }
 }
