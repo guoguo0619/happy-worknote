@@ -292,9 +292,9 @@ function createFloatingWindow() {
     if (tray) tray.setContextMenu(buildTrayMenu());
   });
 
-  // 面板展开时失焦自动收起
+  // 面板展开且未钉住时，失焦自动收起
   floatingWindow.on('blur', () => {
-    if (floatExpanded) collapseFloatingWindow();
+    if (floatExpanded && !floatPinned) collapseFloatingWindow();
   });
 }
 
@@ -529,6 +529,7 @@ ipcMain.handle('window:moveFloating', (event, dx, dy) => {
 // ===== 今日任务悬浮面板 =====
 let todayTasksCache = { date: null, tasks: [], noCycle: false };
 let floatExpanded = false;
+let floatPinned = false;
 const FLOAT_SIZE = 56;
 const PANEL_W = 320;
 const PANEL_H = 480;
@@ -551,10 +552,16 @@ function collapseFloatingWindow() {
   if (!floatingWindow || floatingWindow.isDestroyed()) return;
   const b = floatingWindow.getBounds();
   floatExpanded = false;
+  floatPinned = false;
   floatingWindow.setBounds({ x: b.x, y: b.y, width: FLOAT_SIZE, height: FLOAT_SIZE });
   floatingWindow.webContents.send('float:state', { expanded: false });
   saveFloatingPosition();
 }
+
+// 钉住状态：钉住时失焦不自动收起
+ipcMain.on('float:pin', (event, pinned) => {
+  floatPinned = !!pinned;
+});
 
 // 主窗口渲染进程推送今日任务（数据变化的唯一源头）
 ipcMain.on('today:push', (event, data) => {

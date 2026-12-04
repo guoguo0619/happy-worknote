@@ -32,6 +32,7 @@ contextBridge.exposeInMainWorld('nativeAPI', {
   onTodayMutate: (callback) => ipcRenderer.on('today:mutate', (event, m) => callback(m)),
   expandFloating: () => ipcRenderer.invoke('float:expand'),
   collapseFloating: () => ipcRenderer.invoke('float:collapse'),
+  pinFloating: (pinned) => ipcRenderer.send('float:pin', pinned),
   onFloatState: (callback) => ipcRenderer.on('float:state', (event, s) => callback(s)),
 
   // 监听来自主进程的调用

@@ -119,16 +119,25 @@ body.expanded .icon { display: none; }
 .p-header img { width: 24px; height: 24px; }
 .p-header .p-title { font-size: 14px; font-weight: 600; }
 .p-header .p-date { font-size: 11px; opacity: 0.85; }
-.p-header .p-close {
-  margin-left: auto;
+.p-header .p-btn {
   width: 24px; height: 24px;
   border: none; border-radius: var(--radius-sm);
   background: rgba(255,255,255,0.2); color: #fff;
-  font-size: 14px; cursor: pointer;
+  font-size: 13px; cursor: pointer;
   display: flex; align-items: center; justify-content: center;
   -webkit-app-region: no-drag;
+  flex-shrink: 0;
 }
-.p-header .p-close:hover { background: rgba(255,255,255,0.35); }
+.p-header .p-btn:hover { background: rgba(255,255,255,0.35); }
+.p-header .p-pin { margin-left: auto; }
+.p-header .p-pin.on { background: rgba(255,255,255,0.5); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.6); }
+
+/* ===== 钉住态：只读展示，仅钉住按钮可点，标题栏仍可拖动 ===== */
+body.pinned .p-close { display: none; }
+body.pinned .p-list,
+body.pinned .p-footer { pointer-events: none; }
+body.pinned .p-footer { opacity: 0.55; }
+body.pinned .panel { box-shadow: 0 4px 20px rgba(0,0,0,0.14); }
 
 .p-progress {
   padding: 8px 12px 4px;
@@ -239,7 +248,8 @@ body.expanded .icon { display: none; }
       <div class="p-title">今日工作计划</div>
       <div class="p-date" id="pDate"></div>
     </div>
-    <button class="p-close" id="btnCollapse" title="收起">✕</button>
+    <button class="p-btn p-pin" id="btnPin" title="钉住：常驻显示，面板变为只读">📌</button>
+    <button class="p-btn p-close" id="btnCollapse" title="收起">✕</button>
   </div>
   <div class="p-progress" id="pProgress"></div>
   <div class="p-list" id="pList"></div>
@@ -264,10 +274,12 @@ const pList = document.getElementById('pList');
 const pDate = document.getElementById('pDate');
 const pProgress = document.getElementById('pProgress');
 const pInput = document.getElementById('pInput');
+const btnPin = document.getElementById('btnPin');
 
 let isDragging = false;
 let dragStartX = 0, dragStartY = 0;
 let hasMoved = false;
+let pinned = false;
 
 function esc(s) {
   const d = document.createElement('div');
@@ -314,12 +326,23 @@ document.addEventListener('mouseup', async (e) => {
   }
 });
 
+// ===== 钉住：常驻 + 只读（仅钉住按钮可点，标题栏仍可拖动换位） =====
+function setPinned(p) {
+  pinned = p;
+  document.body.classList.toggle('pinned', p);
+  btnPin.classList.toggle('on', p);
+  btnPin.title = p ? '取消钉住（恢复交互）' : '钉住：常驻显示，面板变为只读';
+  if (p && document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  window.nativeAPI.pinFloating(p);
+}
+btnPin.addEventListener('click', () => setPinned(!pinned));
+
 // ===== 面板：收起 =====
 document.getElementById('btnCollapse').addEventListener('click', () => {
   window.nativeAPI.collapseFloating();
 });
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && document.body.classList.contains('expanded')) {
+  if (e.key === 'Escape' && !pinned && document.body.classList.contains('expanded')) {
     window.nativeAPI.collapseFloating();
   }
 });
@@ -329,7 +352,9 @@ window.nativeAPI.onFloatState(async (s) => {
   if (s.expanded) {
     const data = await window.nativeAPI.getTodayTasks();
     renderTasks(data);
-    setTimeout(() => pInput.focus(), 80);
+    if (!pinned) setTimeout(() => pInput.focus(), 80);
+  } else if (pinned) {
+    setPinned(false);
   }
 });
 
