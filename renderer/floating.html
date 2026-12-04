@@ -4,16 +4,82 @@
 <meta charset="UTF-8">
 <style>
 * { margin: 0; padding: 0; box-sizing: border-box; }
+
+/* ===== 主题变量（与主窗口 note.html 的主题一一对应，默认 card） ===== */
+body {
+  --text: #1a1a2e; --text2: #555; --text3: #999;
+  --card: #ffffff; --primary: #6c5ce7; --primary-light: #a29bfe;
+  --success: #00b894; --warning: #fdcb6e; --danger: #e17055;
+  --border: #e2e8f0; --input-bg: #f5f6fa; --hover: #f0f2f5;
+  --progress-bg: #e8eaed;
+  --p-high: #e17055; --p-medium: #fdcb6e; --p-low: #74b9ff;
+  --unexp-bg: #fff8e1; --unexp-border: #ffc107;
+  --radius: 12px; --radius-sm: 8px;
+  --font: -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}
+body[data-theme="simple"] {
+  --text: #2c3e50; --text2: #5a6c7d; --text3: #95a5a6;
+  --primary: #3498db; --primary-light: #5dade2;
+  --success: #27ae60; --warning: #f39c12; --danger: #e74c3c;
+  --border: #dce1e6; --input-bg: #f5f6fa; --hover: #eef1f5; --progress-bg: #e8eaef;
+  --p-high: #e74c3c; --p-medium: #f39c12; --p-low: #3498db;
+  --unexp-bg: #fff9e6; --unexp-border: #f39c12;
+}
+body[data-theme="dark"] {
+  --text: #e0e0e0; --text2: #a0a0b0; --text3: #6a6a7a;
+  --card: #16213e; --primary: #0fabbc; --primary-light: #5edce8;
+  --success: #00bfa5; --warning: #ffd54f; --danger: #ff6b6b;
+  --border: #2a2a4a; --input-bg: #1a1a3e; --hover: #1c2a4a; --progress-bg: #1e2e50;
+  --p-high: #ff6b6b; --p-medium: #ffd54f; --p-low: #4fc3f7;
+  --unexp-bg: #2a2510; --unexp-border: #ffd54f;
+}
+body[data-theme="pink"] {
+  --text: #4a2040; --text2: #8b6078; --text3: #b890a8;
+  --primary: #e91e8c; --primary-light: #f48fb1;
+  --success: #66bb6a; --warning: #ffa726; --danger: #ef5350;
+  --border: #f8bbd0; --input-bg: #fff5f7; --hover: #ffe4ec; --progress-bg: #f8bbd0;
+  --p-high: #ef5350; --p-medium: #ffa726; --p-low: #ab47bc;
+  --unexp-bg: #fff8e1; --unexp-border: #ffa726;
+}
+body[data-theme="green"] {
+  --text: #1a3a1a; --text2: #4a6a4a; --text3: #7a9a7a;
+  --primary: #4caf50; --primary-light: #81c784;
+  --success: #2e7d32; --warning: #f9a825; --danger: #e53935;
+  --border: #c8e6c9; --input-bg: #f5faf5; --hover: #e8f5e9; --progress-bg: #c8e6c9;
+  --p-high: #e53935; --p-medium: #f9a825; --p-low: #29b6f6;
+  --unexp-bg: #fff8e1; --unexp-border: #f9a825;
+}
+body[data-theme="pixel-dark"] {
+  --text: #c0ffc0; --text2: #80b080; --text3: #406040;
+  --card: #121212; --primary: #00ff41; --primary-light: #66ff66;
+  --success: #00ff41; --warning: #ffff00; --danger: #ff3333;
+  --border: #1a3a1a; --input-bg: #0f0f0f; --hover: #1a1a1a; --progress-bg: #1a2a1a;
+  --p-high: #ff3333; --p-medium: #ffff00; --p-low: #00ccff;
+  --unexp-bg: #1a1a00; --unexp-border: #ffff00;
+  --radius: 0px; --radius-sm: 0px;
+  --font: 'Courier New', 'Consolas', 'SimHei', monospace;
+}
+body[data-theme="pixel-ancient"] {
+  --text: #2c1810; --text2: #5c3a28; --text3: #8b7355;
+  --card: #faf6f0; --primary: #c41e3a; --primary-light: #e8505b;
+  --success: #5b8c5a; --warning: #d4a017; --danger: #c41e3a;
+  --border: #d4c5b0; --input-bg: #f5f0e8; --hover: #f0e8d8; --progress-bg: #e8ddd0;
+  --p-high: #c41e3a; --p-medium: #d4a017; --p-low: #3a6b8c;
+  --unexp-bg: #fef8e8; --unexp-border: #d4a017;
+  --radius: 4px; --radius-sm: 2px;
+  --font: 'SimSun', 'STSong', 'KaiTi', 'PingFang SC', serif;
+}
+
 html, body {
   width: 100%; height: 100%;
   background: transparent;
   overflow: hidden;
   user-select: none;
-  font-family: -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  font-family: var(--font);
 }
 body { display: flex; align-items: center; justify-content: center; }
 
-/* ===== 收起态：兔子图标 ===== */
+/* ===== 收起态：兔子图标（不用滤镜，透明窗口上会产生白雾残影） ===== */
 .icon {
   width: 48px; height: 48px;
   display: flex; align-items: center; justify-content: center;
@@ -24,20 +90,20 @@ body { display: flex; align-items: center; justify-content: center; }
 .icon img { width: 48px; height: 48px; pointer-events: none; }
 .icon:active { cursor: grabbing; }
 @keyframes breathe {
-  0%, 100% { filter: drop-shadow(0 3px 6px rgba(0,0,0,0.25)); transform: scale(1); }
-  50% { filter: drop-shadow(0 5px 12px rgba(108,92,231,0.45)); transform: scale(1.04); }
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
 }
 
 /* ===== 展开态：今日计划面板 ===== */
 .panel {
   display: none;
   width: 100%; height: 100%;
-  background: #fff;
-  border-radius: 12px;
+  background: var(--card);
+  border-radius: var(--radius);
   box-shadow: 0 8px 32px rgba(0,0,0,0.22);
   flex-direction: column;
   overflow: hidden;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--border);
 }
 body.expanded .panel { display: flex; }
 body.expanded .icon { display: none; }
@@ -45,7 +111,7 @@ body.expanded .icon { display: none; }
 .p-header {
   display: flex; align-items: center; gap: 8px;
   padding: 10px 12px;
-  background: linear-gradient(135deg, #6c5ce7, #8e7cf3);
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
   color: #fff;
   -webkit-app-region: drag;
   flex-shrink: 0;
@@ -56,7 +122,7 @@ body.expanded .icon { display: none; }
 .p-header .p-close {
   margin-left: auto;
   width: 24px; height: 24px;
-  border: none; border-radius: 6px;
+  border: none; border-radius: var(--radius-sm);
   background: rgba(255,255,255,0.2); color: #fff;
   font-size: 14px; cursor: pointer;
   display: flex; align-items: center; justify-content: center;
@@ -66,11 +132,11 @@ body.expanded .icon { display: none; }
 
 .p-progress {
   padding: 8px 12px 4px;
-  font-size: 11px; color: #888;
+  font-size: 11px; color: var(--text3);
   flex-shrink: 0;
 }
-.p-progress .bar { height: 4px; background: #eee; border-radius: 2px; margin-top: 4px; overflow: hidden; }
-.p-progress .bar > div { height: 100%; background: #6c5ce7; border-radius: 2px; transition: width 0.3s; }
+.p-progress .bar { height: 4px; background: var(--progress-bg); border-radius: 2px; margin-top: 4px; overflow: hidden; }
+.p-progress .bar > div { height: 100%; background: var(--primary); border-radius: 2px; transition: width 0.3s; }
 
 .p-list {
   flex: 1; overflow-y: auto;
@@ -78,70 +144,73 @@ body.expanded .icon { display: none; }
   display: flex; flex-direction: column; gap: 4px;
 }
 .p-list::-webkit-scrollbar { width: 5px; }
-.p-list::-webkit-scrollbar-thumb { background: #ddd; border-radius: 3px; }
+.p-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
 
 .task {
   display: flex; align-items: center; gap: 8px;
   padding: 7px 8px;
-  border-radius: 8px;
-  background: #f7f8fa;
-  border-left: 3px solid #6c5ce7;
+  border-radius: var(--radius-sm);
+  background: var(--input-bg);
+  border-left: 3px solid var(--primary);
   font-size: 13px;
 }
-.task.p-high { border-left-color: #e74c3c; }
-.task.p-medium { border-left-color: #f39c12; }
-.task.p-low { border-left-color: #3498db; }
-.task.unexpected { background: #fff8f0; }
+.task.p-high { border-left-color: var(--p-high); }
+.task.p-medium { border-left-color: var(--p-medium); }
+.task.p-low { border-left-color: var(--p-low); }
+.task.unexpected { background: var(--unexp-bg); }
 .task .check {
   width: 20px; height: 20px; flex-shrink: 0;
-  border: 2px solid #ccc; border-radius: 50%;
-  background: #fff; cursor: pointer;
+  border: 2px solid var(--border); border-radius: 50%;
+  background: var(--card); cursor: pointer;
   display: flex; align-items: center; justify-content: center;
   font-size: 11px; color: transparent;
   transition: all 0.15s;
 }
-.task .check:hover { border-color: #27ae60; color: #27ae60; }
-.task.done .check { background: #27ae60; border-color: #27ae60; color: #fff; }
-.task .t-title { flex: 1; word-break: break-all; line-height: 1.35; color: #333; }
-.task.done .t-title { text-decoration: line-through; color: #aaa; }
+.task .check:hover { border-color: var(--success); color: var(--success); }
+.task.done .check { background: var(--success); border-color: var(--success); color: #fff; }
+.task .t-title { flex: 1; word-break: break-all; line-height: 1.35; color: var(--text); }
+.task.done .t-title { text-decoration: line-through; color: var(--text3); }
+.task .t-badge { font-size: 10px; color: var(--unexp-border); }
 .task .t-del {
   width: 20px; height: 20px; flex-shrink: 0;
-  border: none; border-radius: 4px;
-  background: transparent; color: #ccc;
+  border: none; border-radius: var(--radius-sm);
+  background: transparent; color: var(--text3);
   font-size: 12px; cursor: pointer;
   display: flex; align-items: center; justify-content: center;
 }
-.task .t-del:hover { background: #fee; color: #e74c3c; }
+.task .t-del:hover { color: var(--danger); }
 
-.p-empty { text-align: center; color: #aaa; font-size: 12px; padding: 28px 10px; line-height: 1.8; }
+.p-empty { text-align: center; color: var(--text3); font-size: 12px; padding: 28px 10px; line-height: 1.8; }
 
 .p-footer {
   display: flex; gap: 6px;
-  padding: 10px; border-top: 1px solid #eee;
+  padding: 10px; border-top: 1px solid var(--border);
   flex-shrink: 0;
 }
 .p-footer input {
   flex: 1; height: 30px;
-  border: 1px solid #ddd; border-radius: 15px;
+  border: 1px solid var(--border); border-radius: 15px;
+  background: var(--input-bg); color: var(--text);
   padding: 0 12px; font-size: 13px; outline: none;
+  font-family: var(--font);
 }
-.p-footer input:focus { border-color: #6c5ce7; }
+.p-footer input:focus { border-color: var(--primary); }
 .p-footer button {
   width: 30px; height: 30px;
   border: none; border-radius: 50%;
-  background: #6c5ce7; color: #fff;
+  background: var(--primary); color: #fff;
   font-size: 16px; cursor: pointer;
   display: flex; align-items: center; justify-content: center;
 }
-.p-footer button:hover { background: #5a4bd1; }
+.p-footer button:hover { background: var(--primary-light); }
 
 /* ===== 右键菜单 ===== */
 .context-menu {
   display: none;
   position: absolute;
-  background: #fff;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
   box-shadow: 0 4px 16px rgba(0,0,0,0.15);
   z-index: 100;
   min-width: 140px;
@@ -151,13 +220,13 @@ body.expanded .icon { display: none; }
   padding: 8px 14px;
   cursor: pointer;
   display: flex; align-items: center; gap: 8px;
-  color: #333;
+  color: var(--text);
   transition: background 0.15s;
 }
-.context-menu .item:first-child { border-radius: 8px 8px 0 0; }
-.context-menu .item:last-child { border-radius: 0 0 8px 8px; }
-.context-menu .item:hover { background: #f0f2f5; }
-.context-menu .sep { height: 1px; background: #e2e8f0; margin: 4px 0; }
+.context-menu .item:first-child { border-radius: var(--radius-sm) var(--radius-sm) 0 0; }
+.context-menu .item:last-child { border-radius: 0 0 var(--radius-sm) var(--radius-sm); }
+.context-menu .item:hover { background: var(--hover); }
+.context-menu .sep { height: 1px; background: var(--border); margin: 4px 0; }
 </style>
 </head>
 <body>
@@ -206,6 +275,15 @@ function esc(s) {
   return d.innerHTML;
 }
 
+// ===== 主题联动：初始读 localStorage（与主窗口同源共享），storage 事件 + 数据推送双通道保鲜 =====
+function applyTheme(t) {
+  if (t) document.body.setAttribute('data-theme', t);
+}
+applyTheme(localStorage.getItem('note_theme') || 'card');
+window.addEventListener('storage', (e) => {
+  if (e.key === 'note_theme') applyTheme(e.newValue);
+});
+
 // ===== 兔子图标：拖拽 / 点击展开 =====
 icon.addEventListener('mousedown', (e) => {
   if (e.button !== 0) return;
@@ -246,7 +324,6 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
-// 主进程通知展开/收起状态
 window.nativeAPI.onFloatState(async (s) => {
   document.body.classList.toggle('expanded', !!s.expanded);
   if (s.expanded) {
@@ -259,6 +336,7 @@ window.nativeAPI.onFloatState(async (s) => {
 // ===== 任务列表渲染 =====
 function renderTasks(data) {
   if (!data) return;
+  if (data.theme) applyTheme(data.theme);
   pDate.textContent = (data.date || '') + (data.cycleName ? ' · ' + data.cycleName : '');
   if (data.noCycle) {
     pProgress.innerHTML = '';
@@ -278,7 +356,7 @@ function renderTasks(data) {
   pList.innerHTML = tasks.map(t => `
     <div class="task p-${esc(t.priority || 'medium')} ${t.progress >= 100 ? 'done' : ''} ${t.isUnexpected ? 'unexpected' : ''}" data-id="${esc(t.id)}">
       <div class="check" data-op="toggle" title="${t.progress >= 100 ? '标记未完成' : '标记完成'}">✓</div>
-      <div class="t-title">${esc(t.title)}${t.isUnexpected ? ' <span style="font-size:10px;color:#f39c12">[预期外]</span>' : ''}</div>
+      <div class="t-title">${esc(t.title)}${t.isUnexpected ? ' <span class="t-badge">[预期外]</span>' : ''}</div>
       <button class="t-del" data-op="del" title="删除">✕</button>
     </div>
   `).join('');
@@ -286,7 +364,6 @@ function renderTasks(data) {
 
 window.nativeAPI.onTodayUpdate(renderTasks);
 
-// 勾选 / 删除（事件委托）
 pList.addEventListener('click', (e) => {
   const el = e.target.closest('[data-op]');
   if (!el) return;
@@ -294,7 +371,6 @@ pList.addEventListener('click', (e) => {
   window.nativeAPI.mutateTodayTask({ op: el.dataset.op, id });
 });
 
-// 添加
 function addTask() {
   const title = pInput.value.trim();
   if (!title) return;

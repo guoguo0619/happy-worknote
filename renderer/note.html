@@ -821,6 +821,7 @@ function updateFileStatus() {
 function setTheme(t) {
   document.body.setAttribute('data-theme', t); saveTheme(t);
   document.querySelectorAll('.theme-btn').forEach(b => b.classList.toggle('active', b.dataset.theme === t));
+  pushTodayTasks();
 }
 document.querySelectorAll('.theme-btn').forEach(b => b.addEventListener('click', () => setTheme(b.dataset.theme)));
 setTheme(loadTheme());
@@ -1813,10 +1814,10 @@ function pushTodayTasks() {
   if (!window.nativeAPI || !window.nativeAPI.pushTodayTasks) return;
   const cycle = getActiveCycle();
   const today = getToday();
-  if (!cycle) { window.nativeAPI.pushTodayTasks({ date: today, tasks: [], noCycle: true }); return; }
+  if (!cycle) { window.nativeAPI.pushTodayTasks({ date: today, tasks: [], noCycle: true, theme: loadTheme() }); return; }
   const tasks = (cycle.tasks || []).filter(t => t.targetDate === today)
     .map(t => ({ id: t.id, title: t.title, progress: t.progress, priority: t.priority, isUnexpected: !!t.isUnexpected }));
-  window.nativeAPI.pushTodayTasks({ date: today, tasks, noCycle: false, cycleName: cycle.name });
+  window.nativeAPI.pushTodayTasks({ date: today, tasks, noCycle: false, cycleName: cycle.name, theme: loadTheme() });
 }
 
 if (window.nativeAPI && window.nativeAPI.onTodayMutate) {
