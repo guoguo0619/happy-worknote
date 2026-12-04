@@ -205,7 +205,7 @@ body {
 .day-task .task-priority.high { background: var(--priority-high); }
 .day-task .task-priority.medium { background: var(--priority-medium); }
 .day-task .task-priority.low { background: var(--priority-low); }
-.day-task .task-title { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.day-task .task-title { flex: 1; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; word-break: break-all; }
 .day-task .task-progress { font-size: 10px; font-weight: 600; color: var(--text2); flex-shrink: 0; min-width: 32px; text-align: right; }
 .day-task .task-progress.done { color: var(--success); }
 .day-task .task-actions { display: none; gap: 2px; position: absolute; right: 4px; top: 50%; transform: translateY(-50%); background: var(--card-hover); border-radius: 4px; padding: 1px; }
@@ -940,7 +940,7 @@ function renderCycle(main) {
       </div>
       <div class="cycle-plan-content" id="cyclePlanContent">${cycle.plan ? escHtml(cycle.plan).replace(/\\n/g, '<br>') : '<span style="color:var(--text3);font-style:italic">还没有填写周期总工作计划，点击编辑按钮添加...</span>'}</div>
     </div>
-    <div class="cycle-grid" id="cycleGrid" style="grid-template-columns:repeat(${Math.min(dates.length, 7)}, minmax(0, 1fr))">
+    <div class="cycle-grid" id="cycleGrid" style="grid-template-columns:repeat(${Math.min(dates.length, 7)}, minmax(220px, 1fr))">
       ${dates.map(date => {
         const dayTasks = allTasks.filter(t => t.targetDate === date);
         const dayDone = dayTasks.filter(t => t.progress >= 100).length;
@@ -956,7 +956,7 @@ function renderCycle(main) {
             ondragover="handleDayTasksDragOver(event)" ondragleave="handleDayTasksDragLeave(event)" ondrop="handleDayTasksDrop(event, '${date}')">
             ${dayTasks.length === 0 ? '<div style="text-align:center;color:var(--text3);font-size:11px;padding:16px">-</div>' : ''}
             ${dayTasks.map((t, idx) => `
-              <div class="day-task ${t.progress >= 100 ? 'completed' : ''} ${t.isUnexpected ? 'unexpected' : ''}" id="ctask-${t.id}"
+              <div class="day-task ${t.progress >= 100 ? 'completed' : ''} ${t.isUnexpected ? 'unexpected' : ''}" id="ctask-${t.id}" title="${escAttr(t.title)}"
                 draggable="true"
                 data-task-id="${t.id}"
                 data-date="${t.targetDate}"
