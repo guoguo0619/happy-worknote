@@ -265,8 +265,8 @@ function createFloatingWindow() {
   const floatY = config.floatY;
 
   floatingWindow = new BrowserWindow({
-    width: 56,
-    height: 56,
+    width: 84,
+    height: 84,
     x: floatX,
     y: floatY,
     frame: false,
@@ -530,7 +530,7 @@ ipcMain.handle('window:moveFloating', (event, dx, dy) => {
 let todayTasksCache = { date: null, tasks: [], noCycle: false };
 let floatExpanded = false;
 let floatPinned = false;
-const FLOAT_SIZE = 56;
+const FLOAT_SIZE = 84;
 const PANEL_W = 320;
 const PANEL_H = 480;
 

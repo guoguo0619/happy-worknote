@@ -81,13 +81,13 @@ body { display: flex; align-items: center; justify-content: center; }
 
 /* ===== 收起态：兔子图标（不用滤镜，透明窗口上会产生白雾残影） ===== */
 .icon {
-  width: 48px; height: 48px;
+  width: 72px; height: 72px;
   display: flex; align-items: center; justify-content: center;
   cursor: grab;
   -webkit-app-region: no-drag;
   animation: breathe 2.5s ease-in-out infinite;
 }
-.icon img { width: 48px; height: 48px; pointer-events: none; }
+.icon img { width: 72px; height: 72px; pointer-events: none; }
 .icon:active { cursor: grabbing; }
 @keyframes breathe {
   0%, 100% { transform: scale(1); }
