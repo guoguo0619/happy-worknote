@@ -132,6 +132,19 @@ body.expanded .icon { display: none; }
 .p-header .p-pin { margin-left: auto; }
 .p-header .p-pin.on { background: rgba(255,255,255,0.5); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.6); }
 
+/* 透明度提示气泡 */
+.opacity-tip {
+  display: none;
+  position: absolute;
+  top: 38px; right: 10px;
+  background: rgba(0,0,0,0.78); color: #fff;
+  font-size: 11px; padding: 4px 10px;
+  border-radius: 6px;
+  z-index: 60;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
 /* ===== 钉住态：只读展示，仅钉住按钮可点，标题栏仍可拖动 ===== */
 body.pinned .p-close { display: none; }
 body.pinned .p-list,
@@ -251,6 +264,7 @@ body.pinned .panel { box-shadow: 0 4px 20px rgba(0,0,0,0.14); }
     <button class="p-btn p-pin" id="btnPin" title="钉住：常驻显示，面板变为只读">📌</button>
     <button class="p-btn p-close" id="btnCollapse" title="收起">✕</button>
   </div>
+  <div class="opacity-tip" id="opacityTip"></div>
   <div class="p-progress" id="pProgress"></div>
   <div class="p-list" id="pList"></div>
   <div class="p-footer">
@@ -336,6 +350,36 @@ function setPinned(p) {
   window.nativeAPI.pinFloating(p);
 }
 btnPin.addEventListener('click', () => setPinned(!pinned));
+
+// ===== 悬停钉住按钮 + 滚轮：调节面板不透明度（30%~100%），带提示 =====
+const panel = document.getElementById('panelView');
+const opacityTip = document.getElementById('opacityTip');
+let panelOpacity = parseFloat(localStorage.getItem('float_opacity') || '1');
+if (isNaN(panelOpacity)) panelOpacity = 1;
+panelOpacity = Math.min(1, Math.max(0.3, panelOpacity));
+
+function applyOpacity() {
+  panel.style.opacity = panelOpacity;
+  localStorage.setItem('float_opacity', String(panelOpacity));
+}
+applyOpacity();
+
+let tipTimer = null;
+function showOpacityTip() {
+  opacityTip.textContent = '不透明度 ' + Math.round(panelOpacity * 100) + '%（滚轮调节）';
+  opacityTip.style.display = 'block';
+  clearTimeout(tipTimer);
+  tipTimer = setTimeout(() => { opacityTip.style.display = 'none'; }, 1200);
+}
+
+btnPin.addEventListener('mouseenter', showOpacityTip);
+btnPin.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  const next = panelOpacity + (e.deltaY < 0 ? 0.1 : -0.1);
+  panelOpacity = Math.round(Math.min(1, Math.max(0.3, next)) * 10) / 10;
+  applyOpacity();
+  showOpacityTip();
+}, { passive: false });
 
 // ===== 面板：收起 =====
 document.getElementById('btnCollapse').addEventListener('click', () => {
