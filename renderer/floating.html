@@ -364,15 +364,16 @@ function applyOpacity() {
 }
 applyOpacity();
 
-let tipTimer = null;
 function showOpacityTip() {
   opacityTip.textContent = '不透明度 ' + Math.round(panelOpacity * 100) + '%（滚轮调节）';
   opacityTip.style.display = 'block';
-  clearTimeout(tipTimer);
-  tipTimer = setTimeout(() => { opacityTip.style.display = 'none'; }, 1200);
+}
+function hideOpacityTip() {
+  opacityTip.style.display = 'none';
 }
 
 btnPin.addEventListener('mouseenter', showOpacityTip);
+btnPin.addEventListener('mouseleave', hideOpacityTip);
 btnPin.addEventListener('wheel', (e) => {
   e.preventDefault();
   const next = panelOpacity + (e.deltaY < 0 ? 0.1 : -0.1);
