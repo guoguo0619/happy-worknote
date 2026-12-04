@@ -288,6 +288,7 @@ function createFloatingWindow() {
 
   floatingWindow.on('closed', () => {
     floatingWindow = null;
+    if (tray) tray.setContextMenu(buildTrayMenu());
   });
 }
 
@@ -328,29 +329,32 @@ function createMainWindow() {
   });
 }
 
-function createTray() {
-  const icon = createTrayIconImage();
-  tray = new Tray(icon);
-  tray.setToolTip('Note 工具');
-
-  const contextMenu = Menu.buildFromTemplate([
+function buildTrayMenu() {
+  const floatingVisible = !!(floatingWindow && !floatingWindow.isDestroyed());
+  return Menu.buildFromTemplate([
     { label: '📋 显示主窗口', click: () => showMainWindow() },
     { label: '🙈 隐藏主窗口', click: () => { if (mainWindow) mainWindow.hide(); } },
     { type: 'separator' },
-    {
-      label: '📌 显示悬浮图标', type: 'checkbox', checked: false, click: (mi) => {
-        if (mi.checked) {
-          if (!floatingWindow) createFloatingWindow();
+    { label: floatingVisible ? '📌 隐藏悬浮图标' : '📌 显示悬浮图标', click: () => {
+        if (floatingWindow && !floatingWindow.isDestroyed()) {
+          floatingWindow.close();
+          floatingWindow = null;
         } else {
-          if (floatingWindow) { floatingWindow.close(); floatingWindow = null; }
+          createFloatingWindow();
         }
+        if (tray) tray.setContextMenu(buildTrayMenu());
       }
     },
     { type: 'separator' },
     { label: '🚪 退出程序', click: () => quitApp() }
   ]);
+}
 
-  tray.setContextMenu(contextMenu);
+function createTray() {
+  const icon = createTrayIconImage();
+  tray = new Tray(icon);
+  tray.setToolTip('Note 工具');
+  tray.setContextMenu(buildTrayMenu());
   tray.on('double-click', () => showMainWindow());
 }
 

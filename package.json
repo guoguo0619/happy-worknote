@@ -17,7 +17,8 @@
     "publish": {
       "provider": "github",
       "owner": "guoguo0619",
-      "repo": "happy-worknote"
+      "repo": "happy-worknote",
+      "releaseType": "release"
     },
     "win": {
       "target": "nsis",
@@ -25,7 +26,8 @@
     },
     "nsis": {
       "oneClick": false,
-      "allowToChangeInstallationDirectory": true
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "NoteTool-Setup-${version}.${ext}"
     },
     "files": [
       "main.js",
