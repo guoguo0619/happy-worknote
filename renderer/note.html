@@ -821,7 +821,8 @@ function updateFileStatus() {
 function setTheme(t) {
   document.body.setAttribute('data-theme', t); saveTheme(t);
   document.querySelectorAll('.theme-btn').forEach(b => b.classList.toggle('active', b.dataset.theme === t));
-  pushTodayTasks();
+  // 脚本加载初期会以默认主题调用一次本函数，此时 activeCycleId 等尚未初始化，跳过推送
+  try { pushTodayTasks(); } catch(e) {}
 }
 document.querySelectorAll('.theme-btn').forEach(b => b.addEventListener('click', () => setTheme(b.dataset.theme)));
 setTheme(loadTheme());
