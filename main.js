@@ -265,10 +265,12 @@ function createFloatingWindow() {
   const config = loadConfig();
   const floatX = config.floatX;
   const floatY = config.floatY;
+  // 恢复停靠状态
+  floatDock = (config.floatDock === 'top' || config.floatDock === 'bottom') ? config.floatDock : null;
 
   floatingWindow = new BrowserWindow({
-    width: 84,
-    height: 84,
+    width: floatDock ? DOCK_W : FLOAT_SIZE,
+    height: floatDock ? DOCK_H : FLOAT_SIZE,
     x: floatX,
     y: floatY,
     frame: false,
@@ -288,15 +290,27 @@ function createFloatingWindow() {
   floatingWindow.loadFile(path.join(__dirname, 'renderer', 'floating.html'));
   floatingWindow.setVisibleOnAllWorkspaces(true);
 
+  // 启动时若处于停靠态：吸附到对应屏幕边缘并通知渲染进程
+  floatingWindow.webContents.on('did-finish-load', () => {
+    if (floatDock && floatingWindow && !floatingWindow.isDestroyed()) {
+      const b = floatingWindow.getBounds();
+      const wa = floatWorkArea(b);
+      const x = Math.min(Math.max(b.x, wa.x), wa.x + wa.width - DOCK_W);
+      const y = floatDock === 'top' ? wa.y : wa.y + wa.height - DOCK_H;
+      floatingWindow.setBounds({ x, y, width: DOCK_W, height: DOCK_H });
+      sendFloatState('dock');
+    }
+  });
+
   floatingWindow.on('closed', () => {
     floatingWindow = null;
     floatExpanded = false;
     if (tray) tray.setContextMenu(buildTrayMenu());
   });
 
-  // 面板展开且未钉住时，失焦自动收起
+  // 面板展开且未钉住时失焦自动收起（停靠态由悬停逻辑管理，不走 blur）
   floatingWindow.on('blur', () => {
-    if (floatExpanded && !floatPinned) collapseFloatingWindow();
+    if (floatExpanded && !floatPinned && !floatDock) collapseFloatingWindow();
   });
 }
 
@@ -382,6 +396,7 @@ function saveFloatingPosition() {
     const config = loadConfig();
     config.floatX = bounds.x;
     config.floatY = bounds.y;
+    config.floatDock = floatDock;
     saveConfig(config);
   }
 }
@@ -535,18 +550,33 @@ ipcMain.handle('window:moveFloating', (event, dx, dy) => {
   return { success: true };
 });
 
-// ===== 今日任务悬浮面板 =====
+// ===== 今日任务悬浮面板（四态：icon ⇄ panel ⇄ dock →hover→ dock-panel） =====
 let todayTasksCache = { date: null, tasks: [], noCycle: false };
 let floatExpanded = false;
 let floatPinned = false;
+let floatDock = null;          // null | 'top' | 'bottom'
+let floatDockExpanded = false; // 停靠态下悬停展开的临时面板
 const FLOAT_SIZE = 84;
 const PANEL_W = 320;
 const PANEL_H = 480;
+const DOCK_W = 140;
+const DOCK_H = 16;
+const DOCK_DIST = 10;
+
+function floatWorkArea(b) {
+  return screen.getDisplayNearestPoint({ x: b.x + Math.round(b.width / 2), y: b.y + Math.round(b.height / 2) }).workArea;
+}
+
+function sendFloatState(mode) {
+  if (floatingWindow && !floatingWindow.isDestroyed()) {
+    floatingWindow.webContents.send('float:state', { mode });
+  }
+}
 
 function expandFloatingWindow() {
   if (!floatingWindow || floatingWindow.isDestroyed()) return;
   const b = floatingWindow.getBounds();
-  const wa = screen.getDisplayNearestPoint({ x: b.x, y: b.y }).workArea;
+  const wa = floatWorkArea(b);
   let x = b.x, y = b.y;
   if (x + PANEL_W > wa.x + wa.width) x = wa.x + wa.width - PANEL_W;
   if (y + PANEL_H > wa.y + wa.height) y = wa.y + wa.height - PANEL_H;
@@ -554,18 +584,86 @@ function expandFloatingWindow() {
   if (y < wa.y) y = wa.y;
   floatExpanded = true;
   floatingWindow.setBounds({ x, y, width: PANEL_W, height: PANEL_H });
-  floatingWindow.webContents.send('float:state', { expanded: true });
+  sendFloatState(floatDock ? 'dock-panel' : 'panel');
 }
 
 function collapseFloatingWindow() {
   if (!floatingWindow || floatingWindow.isDestroyed()) return;
+  if (floatDock) { dockCollapseFloating(true); return; } // 停靠态下手动收起 → 回到小条（无视 pin）
   const b = floatingWindow.getBounds();
   floatExpanded = false;
   floatPinned = false;
   floatingWindow.setBounds({ x: b.x, y: b.y, width: FLOAT_SIZE, height: FLOAT_SIZE });
-  floatingWindow.webContents.send('float:state', { expanded: false });
+  sendFloatState('icon');
   saveFloatingPosition();
 }
+
+// ===== 边缘停靠 =====
+function dockFloating(edge) {
+  if (!floatingWindow || floatingWindow.isDestroyed()) return;
+  const b = floatingWindow.getBounds();
+  const wa = floatWorkArea(b);
+  floatDock = edge;
+  floatExpanded = false;
+  floatDockExpanded = false;
+  floatPinned = false;
+  const x = Math.min(Math.max(b.x + Math.round(b.width / 2) - DOCK_W / 2, wa.x), wa.x + wa.width - DOCK_W);
+  const y = edge === 'top' ? wa.y : wa.y + wa.height - DOCK_H;
+  floatingWindow.setBounds({ x, y, width: DOCK_W, height: DOCK_H });
+  sendFloatState('dock');
+  saveFloatingPosition();
+}
+
+function dockExpandFloating() {
+  if (!floatDock || !floatingWindow || floatingWindow.isDestroyed()) return;
+  const b = floatingWindow.getBounds();
+  const wa = floatWorkArea(b);
+  const x = Math.min(Math.max(b.x + Math.round(b.width / 2) - PANEL_W / 2, wa.x), wa.x + wa.width - PANEL_W);
+  const y = floatDock === 'top' ? wa.y : wa.y + wa.height - PANEL_H; // 贴顶向下展开、贴底向上展开（不被任务栏遮挡）
+  floatDockExpanded = true;
+  floatingWindow.setBounds({ x, y, width: PANEL_W, height: PANEL_H });
+  sendFloatState('dock-panel');
+}
+
+function dockCollapseFloating(force) {
+  if (!floatDock || !floatingWindow || floatingWindow.isDestroyed()) return;
+  if (floatPinned && !force) return; // 钉住时不自动收起
+  const b = floatingWindow.getBounds();
+  const wa = floatWorkArea(b);
+  floatDockExpanded = false;
+  const x = Math.min(Math.max(b.x + Math.round(b.width / 2) - DOCK_W / 2, wa.x), wa.x + wa.width - DOCK_W);
+  const y = floatDock === 'top' ? wa.y : wa.y + wa.height - DOCK_H;
+  floatingWindow.setBounds({ x, y, width: DOCK_W, height: DOCK_H });
+  sendFloatState('dock');
+}
+
+// 拖拽结束判定（渲染进程 mouseup 时调用，天然规避 setBounds 自触发 moved 的坑）
+ipcMain.handle('float:dragend', () => {
+  if (!floatingWindow || floatingWindow.isDestroyed()) return { success: true };
+  const b = floatingWindow.getBounds();
+  const wa = floatWorkArea(b);
+  const nearTop = b.y - wa.y <= DOCK_DIST;
+  const nearBottom = (wa.y + wa.height) - (b.y + b.height) <= DOCK_DIST;
+  if (nearTop || nearBottom) {
+    dockFloating(nearTop ? 'top' : 'bottom');
+  } else if (floatDock) {
+    // 拖离边缘 >10px → 解除停靠，恢复普通展开面板
+    floatDock = null;
+    floatDockExpanded = false;
+    floatExpanded = true;
+    const x = Math.min(Math.max(b.x, wa.x), wa.x + wa.width - PANEL_W);
+    const y = Math.min(Math.max(b.y, wa.y), wa.y + wa.height - PANEL_H);
+    floatingWindow.setBounds({ x, y, width: PANEL_W, height: PANEL_H });
+    sendFloatState('panel');
+    saveFloatingPosition();
+  } else {
+    saveFloatingPosition();
+  }
+  return { success: true };
+});
+
+ipcMain.handle('float:dock-expand', () => { dockExpandFloating(); return { success: true }; });
+ipcMain.handle('float:dock-collapse', () => { dockCollapseFloating(false); return { success: true }; });
 
 // 钉住状态：钉住时失焦不自动收起
 ipcMain.on('float:pin', (event, pinned) => {

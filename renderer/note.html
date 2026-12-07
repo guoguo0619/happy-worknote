@@ -373,14 +373,12 @@ body {
 .no-results { text-align: center; color: var(--text3); padding: 40px; font-size: 15px; }
 
 /* ===== Modal ===== */
-.modal-overlay { position: fixed; inset: 0; background: var(--modal-overlay); display: flex; align-items: flex-end; justify-content: center; z-index: 100; animation: fadeIn 0.2s ease; }
+.modal-overlay { position: fixed; inset: 0; background: var(--modal-overlay); display: flex; align-items: center; justify-content: center; padding: 24px; z-index: 100; animation: fadeIn 0.2s ease; }
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-.modal { background: var(--card); border-radius: 20px 20px 0 0; padding: 10px 24px 24px; width: 100%; max-width: 560px; max-height: 82vh; overflow-y: auto; box-shadow: var(--shadow-lg); animation: sheetUp 0.35s cubic-bezier(0.32, 0.72, 0, 1); }
-.modal::before { content: ''; display: block; width: 36px; height: 5px; border-radius: 3px; background: var(--border); margin: 2px auto 12px; }
+.modal { background: var(--card); border-radius: 20px; padding: 24px; width: 100%; max-width: 560px; max-height: 82vh; overflow-y: auto; box-shadow: var(--shadow-lg); animation: alertIn 0.3s cubic-bezier(0.32, 0.72, 0, 1); }
 [data-theme="pixel-dark"] .modal { border-radius: 0; }
-[data-theme="pixel-dark"] .modal::before { display: none; }
-[data-theme="pixel-ancient"] .modal { border-radius: 4px 4px 0 0; }
-@keyframes sheetUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+[data-theme="pixel-ancient"] .modal { border-radius: 4px; }
+@keyframes alertIn { from { transform: scale(0.92); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
 .modal h3 { font-size: 18px; margin-bottom: 16px; color: var(--text); }
 .modal .form-group { margin-bottom: 14px; }

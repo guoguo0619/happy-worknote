@@ -34,6 +34,9 @@ contextBridge.exposeInMainWorld('nativeAPI', {
   collapseFloating: () => ipcRenderer.invoke('float:collapse'),
   pinFloating: (pinned) => ipcRenderer.send('float:pin', pinned),
   popupFloatMenu: () => ipcRenderer.send('float:contextmenu'),
+  dragEndFloating: () => ipcRenderer.invoke('float:dragend'),
+  dockExpandFloating: () => ipcRenderer.invoke('float:dock-expand'),
+  dockCollapseFloating: () => ipcRenderer.invoke('float:dock-collapse'),
   onFloatState: (callback) => ipcRenderer.on('float:state', (event, s) => callback(s)),
 
   // MCP 工具调用桥（主进程 → 渲染进程执行 → 回传结果）
