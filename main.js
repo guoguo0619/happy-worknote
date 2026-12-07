@@ -689,6 +689,11 @@ function dockCollapseFloating(force) {
 // 拖拽结束判定（渲染进程 mouseup 时调用，天然规避 setBounds 自触发 moved 的坑）
 ipcMain.handle('float:dragend', () => {
   if (!floatingWindow || floatingWindow.isDestroyed()) return { success: true };
+  // 兔子图标形态不参与收放：拖到边缘也只是移动位置
+  if (!floatExpanded && !floatDock) {
+    saveFloatingPosition();
+    return { success: true };
+  }
   const b = floatingWindow.getBounds();
   const wa = floatWorkArea(b);
   const nearTop = b.y - wa.y <= DOCK_DIST;
