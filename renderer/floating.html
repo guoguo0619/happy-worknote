@@ -147,6 +147,11 @@ body.expanded .icon { display: none; }
 }
 body.docked:not(.expanded) .dock-bar { display: flex; }
 body.docked .icon { display: none; }
+/* 左右边缘：竖向小条 */
+body.dock-v:not(.expanded) .dock-bar { flex-direction: column; padding: 10px 0; gap: 6px; }
+body.dock-v:not(.expanded) .dock-bar .db-text { writing-mode: vertical-rl; letter-spacing: 1px; }
+body.dock-v:not(.expanded) .dock-bar .db-progress { width: 4px; height: auto; flex: 1; display: flex; align-items: flex-end; }
+body.dock-v:not(.expanded) .dock-bar .db-progress > div { width: 100%; height: var(--dock-fill, 0%); }
 .dock-bar .db-text { font-size: 10px; color: var(--text2); white-space: nowrap; font-weight: 600; }
 .dock-bar .db-progress { flex: 1; height: 4px; background: var(--progress-bg); border-radius: 2px; overflow: hidden; }
 .dock-bar .db-progress > div { height: 100%; background: var(--primary); border-radius: 2px; transition: width 0.3s; }
@@ -408,6 +413,7 @@ window.nativeAPI.onFloatState(async (s) => {
   const mode = s.mode || (s.expanded ? 'panel' : 'icon');
   document.body.classList.toggle('expanded', mode === 'panel' || mode === 'dock-panel');
   document.body.classList.toggle('docked', mode === 'dock' || mode === 'dock-panel');
+  document.body.classList.toggle('dock-v', s.edge === 'left' || s.edge === 'right');
   if (mode === 'panel' || mode === 'dock-panel') {
     const data = await window.nativeAPI.getTodayTasks();
     renderTasks(data);
@@ -451,6 +457,7 @@ function renderTasks(data) {
   const rate = tasks.length ? Math.round(done / tasks.length * 100) : 0;
   dockText.textContent = `今日 ${done}/${tasks.length}`;
   dockProgressFill.style.width = rate + '%';
+  dockProgressFill.style.setProperty('--dock-fill', rate + '%');
   pProgress.innerHTML = tasks.length
     ? `完成 ${done}/${tasks.length} · ${rate}%<div class="bar"><div style="width:${rate}%"></div></div>`
     : '';

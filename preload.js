@@ -34,6 +34,7 @@ contextBridge.exposeInMainWorld('nativeAPI', {
   collapseFloating: () => ipcRenderer.invoke('float:collapse'),
   pinFloating: (pinned) => ipcRenderer.send('float:pin', pinned),
   popupFloatMenu: () => ipcRenderer.send('float:contextmenu'),
+  hideFloating: () => ipcRenderer.send('float:hide'),
   dragEndFloating: () => ipcRenderer.invoke('float:dragend'),
   dockExpandFloating: () => ipcRenderer.invoke('float:dock-expand'),
   dockCollapseFloating: () => ipcRenderer.invoke('float:dock-collapse'),
