@@ -65,3 +65,24 @@
 - 不做云同步、不做多设备。
 - 不改现有 UI（iOS 主题另立需求单）。
 - 不重构数据层到 main 进程（第一版）。
+
+---
+
+## 五、一期实测结果与二期补充（2026-12-04 Kimi Work 实测）
+
+一期已上线（`~/.note-mcp.json`，端口 47832），实测通过：13 个工具全部可用，读（list_cycles / get_stats / list_tasks）、写（add_task）、删（delete_task）、中文 UTF-8 读写均正常。
+
+### 实测发现的缺口（二期补充工具）
+
+| 工具名 | 说明 | 优先级 |
+|---|---|---|
+| `list_notes` | 查询随手记（现在只能 add 不能读，AI 无法回顾） | 高 |
+| `list_accidents` | 查询事故记录（同理只能写不能读） | 高 |
+| `update_task` | 修改任务标题/描述/日期/优先级（现在只能删了重建，任务 id 会变） | 中 |
+| `set_active_cycle` | 切换当前激活周期 | 中 |
+| `delete_note` / `delete_mistake` / `delete_accident` | 对应模块的删除能力 | 低 |
+
+### 注意事项
+
+- 调用方必须声明 `Content-Type: application/json; charset=utf-8`，否则中文有乱码风险（服务端可考虑在缺少 charset 时默认按 UTF-8 解析，更宽容）。
+- 建议服务端在写操作返回中附带当前数据版本号或时间戳，方便调用方做乐观校验。

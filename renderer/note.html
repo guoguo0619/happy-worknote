@@ -7,23 +7,23 @@
 <style>
 /* ===== CSS Variables - 3 Themes ===== */
 :root {
-  --radius: 12px;
-  --radius-sm: 8px;
-  --shadow: 0 2px 12px rgba(0,0,0,0.08);
-  --shadow-lg: 0 4px 24px rgba(0,0,0,0.12);
-  --transition: 0.25s ease;
-  --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --radius: 16px;
+  --radius-sm: 10px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.05), 0 4px 16px rgba(0,0,0,0.06);
+  --shadow-lg: 0 8px 30px rgba(0,0,0,0.14);
+  --transition: 0.35s cubic-bezier(0.32, 0.72, 0, 1);
+  --font: -apple-system, 'SF Pro Text', 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
 }
 
 [data-theme="card"] {
-  --bg: #f0f2f5; --bg2: #e8eaed; --text: #1a1a2e; --text2: #555; --text3: #999;
-  --card: #ffffff; --card-hover: #fafbfc; --sidebar: #ffffff; --sidebar-hover: #f0f2f5;
-  --sidebar-active: #e8f0fe; --primary: #6c5ce7; --primary-light: #a29bfe; --primary-bg: #f0edff;
-  --success: #00b894; --warning: #fdcb6e; --danger: #e17055; --info: #74b9ff;
-  --border: #e2e8f0; --topbar-bg: #ffffff; --input-bg: #f5f6fa;
-  --modal-overlay: rgba(0,0,0,0.4); --stat-bg: #ffffff; --tag-bg: #f0f2f5;
-  --priority-high: #e17055; --priority-medium: #fdcb6e; --priority-low: #74b9ff;
-  --progress-bg: #e8eaed; --unexpected-bg: #fff8e1; --unexpected-border: #ffc107;
+  --bg: #F2F2F7; --bg2: #E5E5EA; --text: #1C1C1E; --text2: #3A3A3C; --text3: #8E8E93;
+  --card: #ffffff; --card-hover: #F9F9FB; --sidebar: rgba(255,255,255,0.72); --sidebar-hover: rgba(0,0,0,0.04);
+  --sidebar-active: rgba(0,122,255,0.12); --primary: #007AFF; --primary-light: #4DA3FF; --primary-bg: rgba(0,122,255,0.12);
+  --success: #34C759; --warning: #FF9500; --danger: #FF3B30; --info: #5AC8FA;
+  --border: rgba(0,0,0,0.06); --topbar-bg: rgba(255,255,255,0.72); --input-bg: #F2F2F7;
+  --modal-overlay: rgba(0,0,0,0.4); --stat-bg: #ffffff; --tag-bg: #F2F2F7;
+  --priority-high: #FF3B30; --priority-medium: #FF9500; --priority-low: #5AC8FA;
+  --progress-bg: #E5E5EA; --unexpected-bg: #FFF8E6; --unexpected-border: #FF9500;
 }
 [data-theme="simple"] {
   --bg: #f5f6fa; --bg2: #e8eaef; --text: #2c3e50; --text2: #5a6c7d; --text3: #95a5a6;
@@ -104,6 +104,7 @@ body {
 .topbar {
   display: flex; align-items: center; gap: 12px; padding: 0 20px; height: 52px;
   background: var(--topbar-bg); border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(20px) saturate(180%); -webkit-backdrop-filter: blur(20px) saturate(180%);
   flex-shrink: 0; transition: background var(--transition), border var(--transition); z-index: 10;
 }
 .topbar .logo { font-size: 18px; font-weight: 700; color: var(--primary); white-space: nowrap; margin-right: 8px; }
@@ -130,21 +131,22 @@ body {
 .layout { display: flex; flex: 1; overflow: hidden; }
 .sidebar {
   width: 180px; background: var(--sidebar); border-right: 1px solid var(--border);
-  display: flex; flex-direction: column; padding: 8px 0; flex-shrink: 0;
+  display: flex; flex-direction: column; padding: 12px 10px; flex-shrink: 0;
+  backdrop-filter: blur(20px) saturate(180%); -webkit-backdrop-filter: blur(20px) saturate(180%);
   transition: background var(--transition), border var(--transition);
 }
 .sidebar .nav-item {
-  display: flex; align-items: center; gap: 10px; padding: 12px 20px;
-  cursor: pointer; font-size: 14px; color: var(--text2); border-left: 3px solid transparent;
+  display: flex; align-items: center; gap: 10px; padding: 10px 14px; margin: 2px 0;
+  cursor: pointer; font-size: 14px; color: var(--text2); border-radius: 10px;
   transition: all var(--transition); user-select: none;
 }
 .sidebar .nav-item:hover { background: var(--sidebar-hover); color: var(--text); }
-.sidebar .nav-item.active { border-left-color: var(--primary); background: var(--sidebar-active); color: var(--primary); font-weight: 600; }
+.sidebar .nav-item.active { background: var(--sidebar-active); color: var(--primary); font-weight: 600; }
 .sidebar .nav-item .icon { font-size: 18px; width: 24px; text-align: center; }
 
 .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; padding: 20px; gap: 16px; }
 .tab-header { display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; flex-wrap: wrap; gap: 8px; }
-.tab-header h2 { font-size: 22px; font-weight: 700; color: var(--text); }
+.tab-header h2 { font-size: 28px; font-weight: 700; letter-spacing: -0.5px; color: var(--text); }
 .tab-header .actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .tab-search { padding: 7px 14px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--input-bg); color: var(--text); font-size: 13px; outline: none; width: 200px; transition: all var(--transition); }
 .tab-search:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-bg); }
@@ -164,6 +166,30 @@ body {
 .btn-success { background: var(--success); color: #fff; }
 .btn-warning { background: var(--warning); color: #333; }
 .btn-warning:hover { filter: brightness(1.05); }
+.btn:active, .card:active, .day-task:active, .note-card:active, .mistake-card:active,
+.sidebar .nav-item:active, .search-result-item:active, .daily-task:active { transform: scale(0.97); }
+
+/* ===== iOS Switch ===== */
+.ios-switch { position: relative; width: 46px; height: 28px; border-radius: 14px; background: var(--progress-bg); border: none; cursor: pointer; transition: background var(--transition); flex-shrink: 0; padding: 0; }
+.ios-switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.25); transition: transform var(--transition); }
+.ios-switch.on { background: var(--success); }
+.ios-switch.on::after { transform: translateX(18px); }
+
+/* ===== 主题选择弹层 ===== */
+.theme-picker-wrap { position: relative; margin-right: 12px; }
+.theme-popup { display: none; position: absolute; top: 38px; left: 0; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-lg); min-width: 210px; padding: 6px; z-index: 300; }
+.theme-popup.show { display: block; animation: fadeIn 0.15s ease; }
+.theme-popup .tp-item { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 10px; cursor: pointer; font-size: 13px; color: var(--text); transition: background var(--transition); }
+.theme-popup .tp-item:hover { background: var(--sidebar-hover); }
+.theme-popup .tp-swatch { width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--border); flex-shrink: 0; }
+.theme-popup .tp-check { margin-left: auto; color: var(--primary); font-weight: 700; visibility: hidden; }
+.theme-popup .tp-item.active .tp-check { visibility: visible; }
+
+/* ===== 今日聚焦 ===== */
+.daily-focus { display: flex; align-items: center; gap: 10px; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 16px; box-shadow: var(--shadow); }
+.daily-focus .df-label { font-size: 13px; font-weight: 600; color: var(--primary); white-space: nowrap; }
+.daily-focus input { flex: 1; border: none; background: transparent; color: var(--text); font-size: 14px; outline: none; font-family: var(--font); }
+.daily-focus input::placeholder { color: var(--text3); }
 
 /* ===== Cards ===== */
 .card { background: var(--card); border-radius: var(--radius); padding: 16px; border: 1px solid var(--border); transition: all var(--transition); box-shadow: var(--shadow); }
@@ -271,15 +297,15 @@ body {
 .daily-task.completed .dtt-title { text-decoration: line-through; color: var(--text3); }
 .daily-task.unexpected { border-left: 4px solid var(--warning); background: var(--unexpected-bg); }
 .daily-task .dtt-progress-info { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-.daily-task .dtt-progress-btns { display: flex; gap: 3px; }
+.daily-task .dtt-progress-btns { display: inline-flex; gap: 2px; background: var(--input-bg); border-radius: 9px; padding: 2px; }
 .daily-task .dtt-progress-btns button {
-  width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--border);
-  background: var(--input-bg); cursor: pointer; font-size: 11px; font-weight: 600;
+  width: 34px; height: 26px; border-radius: 7px; border: none;
+  background: transparent; cursor: pointer; font-size: 11px; font-weight: 600;
   color: var(--text2); transition: all var(--transition);
 }
-.daily-task .dtt-progress-btns button:hover { border-color: var(--primary); color: var(--primary); }
-.daily-task .dtt-progress-btns button.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-.daily-task .dtt-progress-btns button.active-done { background: var(--success); color: #fff; border-color: var(--success); }
+.daily-task .dtt-progress-btns button:hover { color: var(--primary); }
+.daily-task .dtt-progress-btns button.active { background: var(--card); color: var(--primary); box-shadow: 0 1px 4px rgba(0,0,0,0.18); }
+.daily-task .dtt-progress-btns button.active-done { background: var(--success); color: #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.18); }
 .daily-task .dtt-info { flex: 1; min-width: 0; }
 .daily-task .dtt-title { font-size: 14px; font-weight: 500; }
 .daily-task .dtt-meta { font-size: 11px; color: var(--text3); margin-top: 2px; }
@@ -347,9 +373,14 @@ body {
 .no-results { text-align: center; color: var(--text3); padding: 40px; font-size: 15px; }
 
 /* ===== Modal ===== */
-.modal-overlay { position: fixed; inset: 0; background: var(--modal-overlay); display: flex; align-items: center; justify-content: center; z-index: 100; animation: fadeIn 0.2s ease; }
+.modal-overlay { position: fixed; inset: 0; background: var(--modal-overlay); display: flex; align-items: flex-end; justify-content: center; z-index: 100; animation: fadeIn 0.2s ease; }
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-.modal { background: var(--card); border-radius: var(--radius); padding: 24px; width: 90%; max-width: 540px; max-height: 85vh; overflow-y: auto; box-shadow: var(--shadow-lg); animation: slideUp 0.25s ease; }
+.modal { background: var(--card); border-radius: 20px 20px 0 0; padding: 10px 24px 24px; width: 100%; max-width: 560px; max-height: 82vh; overflow-y: auto; box-shadow: var(--shadow-lg); animation: sheetUp 0.35s cubic-bezier(0.32, 0.72, 0, 1); }
+.modal::before { content: ''; display: block; width: 36px; height: 5px; border-radius: 3px; background: var(--border); margin: 2px auto 12px; }
+[data-theme="pixel-dark"] .modal { border-radius: 0; }
+[data-theme="pixel-dark"] .modal::before { display: none; }
+[data-theme="pixel-ancient"] .modal { border-radius: 4px 4px 0 0; }
+@keyframes sheetUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
 @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
 .modal h3 { font-size: 18px; margin-bottom: 16px; color: var(--text); }
 .modal .form-group { margin-bottom: 14px; }
@@ -632,8 +663,9 @@ body {
   .sidebar .nav-item .icon { font-size: 16px; }
   .sidebar .nav-item span:not(.icon) { font-size: 9px; }
   .incident-stats { grid-template-columns: 1fr 1fr; }
-  .daily-task .dtt-progress-btns button { width: 28px; height: 28px; font-size: 10px; }
-  .daily-task .dtt-progress-btns { gap: 1px; }
+  .daily-task .dtt-progress-btns button { width: 30px; height: 24px; font-size: 10px; }
+  .incident-table { display: block; overflow-x: auto; white-space: nowrap; }
+  .daily-focus { flex-wrap: wrap; }
 }
 </style>
 </head>
@@ -642,14 +674,9 @@ body {
 <!-- ===== Top Bar ===== -->
 <div class="topbar">
   <div class="logo">🏷️ Note 工具</div>
-  <div class="theme-btns">
-    <button class="theme-btn active" data-theme="card" title="现代卡片风">🎨</button>
-    <button class="theme-btn" data-theme="simple" title="简约工具风">☀️</button>
-    <button class="theme-btn" data-theme="dark" title="暗色主题">🌙</button>
-    <button class="theme-btn" data-theme="pink" title="少女粉">🎀</button>
-    <button class="theme-btn" data-theme="green" title="青草绿">🌿</button>
-    <button class="theme-btn" data-theme="pixel-dark" title="像素暗黑风">👾</button>
-    <button class="theme-btn" data-theme="pixel-ancient" title="像素中国古风">🏮</button>
+  <div class="theme-picker-wrap">
+    <button class="btn btn-ghost btn-sm" id="themePickerBtn" onclick="toggleThemePicker(event)">🎨 主题</button>
+    <div class="theme-popup" id="themePopup"></div>
   </div>
   <span class="file-status" id="fileStatus" title="点击选择/更换数据文件" onclick="selectDataFile()">📁 未连接</span>
   <div class="global-search">
@@ -825,7 +852,29 @@ function setTheme(t) {
   // 脚本加载初期会以默认主题调用一次本函数，此时 activeCycleId 等尚未初始化，跳过推送
   try { pushTodayTasks(); } catch(e) {}
 }
-document.querySelectorAll('.theme-btn').forEach(b => b.addEventListener('click', () => setTheme(b.dataset.theme)));
+const THEMES = [
+  { id: 'card', name: '现代卡片 · iOS', swatch: '#007AFF' },
+  { id: 'simple', name: '简约工具风', swatch: '#3498db' },
+  { id: 'dark', name: '暗色主题', swatch: '#0fabbc' },
+  { id: 'pink', name: '少女粉', swatch: '#e91e8c' },
+  { id: 'green', name: '青草绿', swatch: '#4caf50' },
+  { id: 'pixel-dark', name: '像素暗黑风', swatch: '#00ff41' },
+  { id: 'pixel-ancient', name: '像素中国古风', swatch: '#c41e3a' }
+];
+function toggleThemePicker(e) {
+  if (e) e.stopPropagation();
+  const pop = document.getElementById('themePopup');
+  if (pop.classList.contains('show')) { closeThemePicker(); return; }
+  const cur = loadTheme();
+  pop.innerHTML = THEMES.map(t => `<div class="tp-item ${t.id === cur ? 'active' : ''}" onclick="pickTheme('${t.id}')"><span class="tp-swatch" style="background:${t.swatch}"></span>${t.name}<span class="tp-check">✓</span></div>`).join('');
+  pop.classList.add('show');
+  setTimeout(() => document.addEventListener('click', closeThemePicker), 0);
+}
+function closeThemePicker() {
+  document.getElementById('themePopup').classList.remove('show');
+  document.removeEventListener('click', closeThemePicker);
+}
+function pickTheme(id) { setTheme(id); closeThemePicker(); }
 setTheme(loadTheme());
 
 // ===== Navigation =====
@@ -918,7 +967,8 @@ function renderCycle(main) {
       <div class="cycle-selector">
         <span class="cycle-label">当前周期:</span>
         <select id="cycleSelect" onchange="selectCycle(this.value)">
-          ${sortedCycles.map(c => `<option value="${c.id}" ${c.id === cycle.id ? 'selected' : ''}>${escHtml(c.name)} (${c.startDate} ~ ${c.endDate})</option>`).join('')}
+          ${sortedCycles.slice(0, 5).map(c => `<option value="${c.id}" ${c.id === cycle.id ? 'selected' : ''}>${escHtml(c.name)} (${c.startDate} ~ ${c.endDate})</option>`).join('')}
+          ${sortedCycles.length > 5 ? `<optgroup label="──── 更早的周期 ────">${sortedCycles.slice(5).map(c => `<option value="${c.id}" ${c.id === cycle.id ? 'selected' : ''}>${escHtml(c.name)} (${c.startDate} ~ ${c.endDate})</option>`).join('')}</optgroup>` : ''}
         </select>
         <button class="btn btn-sm btn-ghost" onclick="createCycle()">+ 新建</button>
         <button class="btn btn-sm btn-ghost" onclick="renameCycle('${cycle.id}')">✏️ 改名</button>
@@ -1345,6 +1395,7 @@ function renderDaily(main) {
   const total = dayTasks.length;
 
   const isInRange = date >= cycle.startDate && date <= cycle.endDate;
+  const focusText = (cycle.focus && cycle.focus[date]) || '';
 
   main.innerHTML = `<div class="tab-header">
     <h2>📋 日工作计划</h2>
@@ -1364,6 +1415,10 @@ function renderDaily(main) {
       📅 ${date} ${dayName(date)} | 周期: ${escHtml(cycle.name)} (${cycle.startDate} ~ ${cycle.endDate})
       ${!isInRange ? '<span style="color:var(--danger)"> ⚠️ 当前日期不在周期范围内</span>' : ''}
     </div>
+    <div class="daily-focus">
+      <span class="df-label">🎯 今日聚焦</span>
+      <input id="dailyFocusInput" value="${escAttr(focusText)}" placeholder="一句话写下今天最重要的事..." onchange="setDailyFocus(this.value)" ${!isInRange ? 'disabled' : ''}>
+    </div>
     ${total > 0 ? `<div class="daily-stats">
       <div class="stat-item"><span class="stat-dot" style="background:var(--success)"></span> 已完成 ${doneCount}</div>
       <div class="stat-item"><span class="stat-dot" style="background:var(--warning)"></span> 进行中 ${total - doneCount}</div>
@@ -1371,7 +1426,7 @@ function renderDaily(main) {
     </div>` : ''}
     ${total === 0 ? `<div class="empty-state">
       <div class="empty-icon">📋</div><p>今日暂无任务</p>
-      ${isInRange ? `<p style="font-size:12px;margin-top:4px">在周期计划中将任务安排到今天，或点击"预期之外的工作"添加</p>` : `<p style="font-size:12px;margin-top:4px;color:var(--text3)">当前日期不在周期范围内</p>`}
+      ${isInRange ? `<p style="font-size:12px;margin-top:4px">在周期计划中将任务安排到今天，或点击"预期之外的工作"添加</p><button class="btn btn-primary" style="margin-top:12px" onclick="pullTasksToToday()">📥 从后续日期拉任务到今天</button>` : `<p style="font-size:12px;margin-top:4px;color:var(--text3)">当前日期不在周期范围内</p>`}
     </div>` : `<div class="daily-task-list">
       ${normalDayTasks.map(t => renderDailyTask(t)).join('')}
       ${unexpectedDayTasks.length > 0 ? `<div style="font-size:13px;font-weight:600;color:var(--warning);margin-top:8px;padding:8px 0;border-top:1px dashed var(--border)">⚠️ 预期之外的工作</div>${unexpectedDayTasks.map(t => renderDailyTask(t)).join('')}` : ''}
@@ -1444,6 +1499,40 @@ function addUnexpectedTask() {
     });
     saveCycles(cycles); renderTab(); updateStatsBar();
   });
+}
+
+function setDailyFocus(text) {
+  const cycle = getActiveCycle(); if (!cycle) return;
+  const cycles = loadCycles(); const c = cycles.find(x => x.id === cycle.id); if (!c) return;
+  if (!c.focus) c.focus = {};
+  const v = text.trim();
+  if (v) c.focus[currentDailyDate] = v; else delete c.focus[currentDailyDate];
+  saveCycles(cycles);
+}
+
+// ===== 从后续日期拉任务到今天 =====
+function pullTasksToToday() {
+  const cycle = getActiveCycle(); if (!cycle) return;
+  const date = currentDailyDate;
+  const upcoming = (cycle.tasks || []).filter(t => t.targetDate > date && t.progress < 100);
+  if (!upcoming.length) {
+    showModal('拉任务到今天', '<p style="color:var(--text3);font-size:13px;padding:8px 0">本周后续日期没有未完成的任务。</p>', null);
+    return;
+  }
+  showModal('拉任务到 ' + date + ' ' + dayName(date), upcoming.map(t => `
+    <div style="display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--border)">
+      <span class="task-priority ${t.priority}" style="width:7px;height:7px;border-radius:50%;flex-shrink:0"></span>
+      <span style="flex:1;font-size:13px">${escHtml(t.title)}</span>
+      <span style="font-size:11px;color:var(--text3)">${t.targetDate.slice(5)} ${dayName(t.targetDate)}</span>
+      <button class="btn btn-sm btn-primary" onclick="pullTaskToDate('${t.id}')">拉过来</button>
+    </div>`).join(''), null);
+}
+function pullTaskToDate(taskId) {
+  const cycle = getActiveCycle(); if (!cycle) return;
+  const cycles = loadCycles(); const c = cycles.find(x => x.id === cycle.id); if (!c) return;
+  const t = (c.tasks || []).find(t => t.id === taskId); if (!t) return;
+  t.targetDate = currentDailyDate;
+  saveCycles(cycles); closeModal(); renderTab(); updateStatsBar();
 }
 
 function changeDailyDate(days) {
@@ -1598,9 +1687,7 @@ function renderNoteCard(n) {
   return `<div class="note-card ${n.resolved ? 'resolved' : ''}" id="note-${n.id}">
     <div class="note-header">
       <span class="note-date">📅 ${n.date}</span>
-      <button class="note-resolve-btn ${n.resolved ? 'is-resolved' : ''}" onclick="toggleNoteResolved('${n.id}')" title="${n.resolved ? '标记为未处理' : '标记为已处理'}">
-        ${n.resolved ? '✅ 已处理' : '○ 待处理'}
-      </button>
+      <button class="ios-switch ${n.resolved ? 'on' : ''}" onclick="toggleNoteResolved('${n.id}')" title="${n.resolved ? '已处理（点击标记为待处理）' : '待处理（点击标记为已处理）'}"></button>
     </div>
     <div class="note-content">${escHtml(n.content)}</div>
     <div class="note-actions">
